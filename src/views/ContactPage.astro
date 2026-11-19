@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ContactCTA from '../components/ContactCTA.astro';
-import { getProfile, getUi, type Locale } from '../lib/content';
+import PulseLine from '../components/PulseLine.astro';
+import CircuitBackdrop from '../components/CircuitBackdrop.astro';
+import { getProfile, getSkills, getUi, type Locale } from '../lib/content';
 
 interface Props {
   locale: Locale;
@@ -9,48 +10,265 @@ interface Props {
 const { locale } = Astro.props;
 const ui = await getUi(locale);
 const profile = await getProfile(locale);
+const skills = await getSkills(locale);
 // Phone number is intentionally not published (privacy).
-const rows = [
-  {
-    label: ui.contact.emailLabel,
-    value: profile.email,
-    href: `mailto:${profile.email}`,
-    click: 'email',
-  },
-  {
-    label: ui.contact.linkedinLabel,
-    value: 'linkedin.com/in/nawar-witti',
-    href: profile.linkedin,
-    click: 'linkedin',
-  },
-  { label: ui.contact.locationLabel, value: profile.location },
-];
 ---
 
 <BaseLayout title={ui.contact.metaTitle} description={ui.contact.metaDescription} locale={locale}>
-  <ContactCTA ui={ui} profile={profile} headingLevel="h1" />
-  <section class="container-page pt-14 pb-24">
-    <dl class="max-w-[720px]">
-      {rows.map((r) => (
-        <div class="flex flex-wrap gap-x-8 gap-y-1 border-t border-divider py-5">
-          <dt class="flex-[0_0_140px] font-mono text-sm text-ink-3">{r.label}</dt>
-          <dd class="min-w-0 flex-1 text-lg break-words">
-            {r.href ? (
-              <a
-                href={r.href}
-                data-goatcounter-click={r.click}
-                class="link-light"
-                rel={r.href.startsWith('http') ? 'me noopener' : undefined}
-                target={r.href.startsWith('http') ? '_blank' : undefined}
-              >
-                {r.value}
-              </a>
-            ) : (
-              r.value
-            )}
-          </dd>
-        </div>
-      ))}
-    </dl>
+  <section class="on-dark relative isolate overflow-hidden bg-carbon text-on-dark">
+    <CircuitBackdrop variant="band" />
+    <div class="container-page relative pt-16 pb-16 sm:pt-24 sm:pb-20">
+      <p class="eyebrow mb-5 flex items-center gap-3 text-pulse-text-dark">
+        <PulseLine variant="small" sweep class="pulse-loop w-[72px]" />
+        {ui.contact.pageEyebrow}
+      </p>
+      <h1 class="max-w-[820px] text-[42px] leading-[1.05] sm:text-[68px]">{ui.contact.heading}</h1>
+      <p class="mt-6 max-w-[620px] text-lg leading-relaxed text-on-dark-2">{ui.contact.text}</p>
+
+      <ul class="mt-12 grid gap-4 md:grid-cols-3" data-stagger>
+        <!-- Email -->
+        <li class="c-card is-main" data-glow>
+          <div class="c-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+              <path d="m4 7 8 6 8-6"></path>
+            </svg>
+          </div>
+          <p class="c-label">{ui.contact.emailLabel}</p>
+          <p class="c-value break-all">{profile.email}</p>
+          <div class="mt-auto flex flex-wrap gap-2 pt-6">
+            <a href={`mailto:${profile.email}`} class="btn-primary" data-goatcounter-click="email">
+              {ui.contact.writeEmail}
+            </a>
+            <button
+              type="button"
+              class="copy-btn"
+              data-copy={profile.email}
+              data-done={ui.contact.copied}
+              hidden
+            >
+              <span data-copy-text>{ui.contact.copy}</span>
+            </button>
+          </div>
+        </li>
+
+        <!-- LinkedIn -->
+        <li class="c-card" data-glow>
+          <div class="c-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M5 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM3.3 9h3.4v11.5H3.3V9Zm5.6 0h3.3v1.6c.5-.9 1.7-1.9 3.5-1.9 3.7 0 4.3 2.4 4.3 5.5v6.3h-3.4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H8.9V9Z"></path>
+            </svg>
+          </div>
+          <p class="c-label">{ui.contact.linkedinLabel}</p>
+          <p class="c-value">linkedin.com/in/nawar-witti</p>
+          <a
+            href={profile.linkedin}
+            rel="me noopener"
+            target="_blank"
+            class="c-link mt-auto pt-6"
+            data-goatcounter-click="linkedin"
+          >
+            {ui.contact.openProfile}
+            <span class="c-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        </li>
+
+        <!-- Location + local time -->
+        <li class="c-card" data-glow>
+          <div class="c-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"></path>
+              <circle cx="12" cy="9.5" r="2.5"></circle>
+            </svg>
+          </div>
+          <p class="c-label">{ui.contact.locationLabel}</p>
+          <p class="c-value">{profile.location}</p>
+          <p
+            class="mt-auto flex items-center gap-2 pt-6 font-mono text-[13px] text-on-dark-3"
+            data-clock-wrap
+            hidden
+          >
+            <span class="clock-dot" aria-hidden="true"></span>
+            {ui.contact.localTime}:<time class="text-on-dark" data-clock></time>
+          </p>
+        </li>
+      </ul>
+
+      <div class="mt-10 flex flex-wrap items-center gap-3">
+        <p class="font-mono text-[12px] text-on-dark-3">{ui.contact.replyIn}</p>
+        {skills.languages.items.map((l) => (
+          <span class="rounded-full border border-carbon-line px-3.5 py-1.5 text-[14px] text-on-dark-2">
+            {l}
+          </span>
+        ))}
+      </div>
+    </div>
+    <PulseLine variant="title" animate sweep class="relative" />
+    <div class="h-10"></div>
   </section>
 </BaseLayout>
+
+<script>
+  // Copy the email address
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
+  if (copy && navigator.clipboard) {
+    copy.hidden = false;
+    const label = copy.querySelector<HTMLElement>('[data-copy-text]')!;
+    const original = label.textContent;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(copy.dataset.copy ?? '');
+        label.textContent = copy.dataset.done ?? '';
+        copy.classList.add('is-done');
+        setTimeout(() => {
+          label.textContent = original;
+          copy.classList.remove('is-done');
+        }, 1800);
+      } catch {
+        /* clipboard blocked: the mailto button still works */
+      }
+    });
+  }
+
+  // Live local time in Sakarya (Türkiye time zone)
+  const clock = document.querySelector<HTMLTimeElement>('[data-clock]');
+  const wrap = document.querySelector<HTMLElement>('[data-clock-wrap]');
+  if (clock && wrap) {
+    const fmt = new Intl.DateTimeFormat(document.documentElement.lang, {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Europe/Istanbul',
+    });
+    const tick = () => (clock.textContent = fmt.format(new Date()));
+    tick();
+    wrap.hidden = false;
+    setInterval(tick, 15000);
+  }
+</script>
+
+<style>
+  .c-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 260px;
+    padding: 26px;
+    border-radius: 20px;
+    border: 1px solid var(--color-carbon-line);
+    background: rgb(255 255 255 / 0.03);
+    transition:
+      border-color 0.3s,
+      background-color 0.3s,
+      translate 0.3s;
+  }
+  .c-card:hover {
+    border-color: var(--color-outline-dark);
+    background: rgb(255 255 255 / 0.05);
+  }
+  .c-card.is-main {
+    border-color: var(--color-pulse);
+    background: linear-gradient(160deg, rgb(215 38 61 / 0.18), rgb(255 255 255 / 0.02) 60%);
+  }
+  .c-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 22px;
+    border-radius: 14px;
+    border: 1px solid var(--color-carbon-line);
+    background: var(--color-carbon);
+    color: var(--color-pulse-text-dark);
+  }
+  .c-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-on-dark-3);
+  }
+  .c-value {
+    margin-top: 6px;
+    font-family: var(--font-serif);
+    font-size: 22px;
+    line-height: 1.3;
+    color: var(--color-on-dark);
+  }
+  .c-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--color-on-dark);
+    text-decoration: none;
+  }
+  .c-arrow {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--color-carbon-line);
+    transition:
+      transform 0.25s,
+      border-color 0.25s;
+  }
+  .c-link:hover .c-arrow {
+    transform: translate(2px, -2px);
+    border-color: var(--color-pulse);
+  }
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid var(--color-outline-dark);
+    color: var(--color-on-dark);
+    font-size: 15px;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+  .copy-btn:hover {
+    border-color: var(--color-on-dark-2);
+  }
+  .copy-btn.is-done {
+    border-color: #3ecf72;
+    color: #8be0a9;
+  }
+  .clock-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-pulse-text-dark);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .c-card:hover {
+      translate: 0 -4px;
+    }
+    .clock-dot {
+      animation: tick 2s ease-in-out infinite;
+    }
+  }
+  @keyframes tick {
+    50% {
+      opacity: 0.3;
+    }
+  }
+</style>

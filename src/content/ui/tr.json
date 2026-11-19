@@ -61,7 +61,13 @@
     "pageEyebrow": "İletişim",
     "emailLabel": "E-posta",
     "linkedinLabel": "LinkedIn",
-    "locationLabel": "Konum"
+    "locationLabel": "Konum",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "localTime": "Yerel saat",
+    "replyIn": "Yanıt dillerim",
+    "writeEmail": "E-posta yaz",
+    "openProfile": "Profili aç"
   },
   "projects": {
     "metaTitle": "Projeler — Nawar Witti",
@@ -135,6 +141,7 @@
     "metaDescription": "Bu sayfa mevcut değil.",
     "eyebrow": "404",
     "heading": "Düz çizgi. Bu sayfa mevcut değil.",
-    "link": "← Ana sayfaya dön"
+    "link": "← Ana sayfaya dön",
+    "hint": "Sinyali geri getirmek için fareyi ekranın üzerinde gezdirin."
   }
 }

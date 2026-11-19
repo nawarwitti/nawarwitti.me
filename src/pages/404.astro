@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PulseLine from '../components/PulseLine.astro';
 import CircuitBackdrop from '../components/CircuitBackdrop.astro';
 import { getUi } from '../lib/content';
 
@@ -13,28 +12,293 @@ const ar = await getUi('ar');
 <BaseLayout title={en.notFound.metaTitle} description={en.notFound.metaDescription} locale="en">
   <section class="on-dark relative isolate overflow-hidden bg-carbon text-on-dark">
     <CircuitBackdrop variant="band" />
-    <div class="container-page relative pt-20 pb-16">
-      <p class="eyebrow mb-4 text-pulse-text-dark">{en.notFound.eyebrow}</p>
-      <h1 class="max-w-[900px] text-[38px] leading-[1.1] sm:text-[54px]">{en.notFound.heading}</h1>
-      <p lang="tr" class="mt-4 text-lg text-on-dark-2">
-        {tr.notFound.heading}
-      </p>
-      <p lang="ar" dir="rtl" class="mt-2 text-lg text-on-dark-2">
-        {ar.notFound.heading}
-      </p>
-      <div class="mt-10 flex flex-wrap gap-3.5">
-        <a href="/" class="btn-primary">
-          {en.notFound.link}
-        </a>
-        <a href="/tr/" lang="tr" class="btn-outline-dark">
-          {tr.notFound.link}
-        </a>
-        <a href="/ar/" lang="ar" dir="rtl" class="btn-outline-dark">
-          {ar.notFound.link}
-        </a>
+    <div class="container-page relative grid items-center gap-12 pt-16 pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:pt-24 lg:pb-28">
+      <div>
+        <p
+          class="glitch font-mono text-[88px] leading-none font-medium sm:text-[120px]"
+          data-text="404"
+        >
+          404
+        </p>
+        <h1 class="mt-6 max-w-[620px] text-[34px] leading-[1.1] sm:text-[46px]">
+          {en.notFound.heading}
+        </h1>
+        <p lang="tr" class="mt-4 text-lg text-on-dark-2">
+          {tr.notFound.heading}
+        </p>
+        <p lang="ar" dir="rtl" class="mt-2 text-start text-lg text-on-dark-2">
+          {ar.notFound.heading}
+        </p>
+        <div class="mt-10 flex flex-wrap gap-3.5">
+          <a href="/" class="btn-primary">
+            {en.notFound.link}
+          </a>
+          <a href="/tr/" lang="tr" class="btn-outline-dark">
+            {tr.notFound.link}
+          </a>
+          <a href="/ar/" lang="ar" dir="rtl" class="btn-outline-dark">
+            {ar.notFound.link}
+          </a>
+        </div>
       </div>
+
+      <!-- Oscilloscope: a flat line until the visitor moves over it -->
+      <figure class="scope" aria-hidden="true">
+        <div class="scope-head">
+          <span class="flex items-center gap-2">
+            <span class="rec"></span>CH1 · 1 mV/div
+          </span>
+          <span data-bpm>— BPM</span>
+        </div>
+        <canvas class="scope-canvas" width="640" height="320"></canvas>
+        <figcaption class="scope-foot">
+          <span class="flat-tag" data-flat>
+            FLATLINE
+          </span>
+          <span>{en.notFound.hint}</span>
+        </figcaption>
+      </figure>
     </div>
-    <PulseLine variant="title" animate sweep class="relative" />
-    <div class="h-16"></div>
   </section>
 </BaseLayout>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('.scope-canvas');
+  const ctx = canvas?.getContext('2d');
+  const flatTag = document.querySelector<HTMLElement>('[data-flat]');
+  const bpmOut = document.querySelector<HTMLElement>('[data-bpm]');
+  if (canvas && ctx) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const W = canvas.width;
+    const H = canvas.height;
+    const mid = H / 2;
+    const trace = new Float32Array(W).fill(0);
+    let energy = 0; // 0 = flatline, 1 = full heartbeat; rises while the visitor moves over the screen
+    let phase = 0;
+    let head = 0;
+    let lastMove = 0;
+
+    // One heartbeat (P, QRS, T) as a function of 0..1
+    const beat = (t: number) => {
+      const g = (c: number, w: number, a: number) => a * Math.exp(-((t - c) ** 2) / (2 * w * w));
+      return (
+        g(0.18, 0.025, 0.12) -
+        g(0.3, 0.008, 0.18) +
+        g(0.33, 0.01, 1) -
+        g(0.36, 0.009, 0.3) +
+        g(0.6, 0.05, 0.25)
+      );
+    };
+
+    const grid = () => {
+      ctx.fillStyle = '#0b0b0b';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= W; x += 32) {
+        ctx.beginPath();
+        ctx.moveTo(x + 0.5, 0);
+        ctx.lineTo(x + 0.5, H);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= H; y += 32) {
+        ctx.beginPath();
+        ctx.moveTo(0, y + 0.5);
+        ctx.lineTo(W, y + 0.5);
+        ctx.stroke();
+      }
+    };
+
+    const draw = () => {
+      grid();
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = 'rgba(240,69,90,0.9)';
+      ctx.shadowBlur = 10;
+      ctx.strokeStyle = '#f0455a';
+      ctx.beginPath();
+      // Sweep display: the newest sample is at `head`, with a gap just ahead of it.
+      for (let x = 0; x < W; x++) {
+        const gap = (x - head + W) % W;
+        if (gap > 0 && gap < 18) {
+          ctx.stroke();
+          ctx.beginPath();
+          continue;
+        }
+        const y = mid - trace[x] * (H * 0.38);
+        if (x === 0 || gap === 18) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      // bright dot at the write head
+      ctx.fillStyle = '#ffd1d7';
+      ctx.beginPath();
+      ctx.arc(head, mid - trace[head] * (H * 0.38), 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    const step = (n: number) => {
+      for (let i = 0; i < n; i++) {
+        phase = (phase + 0.0045) % 1;
+        const noise = (Math.random() - 0.5) * 0.02;
+        trace[head] = beat(phase) * energy + noise;
+        head = (head + 1) % W;
+      }
+    };
+
+    const wake = () => {
+      lastMove = performance.now();
+    };
+    canvas.parentElement?.addEventListener('pointermove', wake);
+    canvas.parentElement?.addEventListener('pointerdown', wake);
+
+    if (reduced) {
+      // Still picture: a flat line with a single beat.
+      energy = 1;
+      for (let i = 0; i < W; i++) {
+        trace[i] = i > W * 0.45 && i < W * 0.62 ? beat((i - W * 0.45) / (W * 0.17)) : 0;
+      }
+      head = W - 1;
+      draw();
+    } else {
+      let shown = true;
+      new IntersectionObserver(([e]) => (shown = e.isIntersecting)).observe(canvas);
+      const loop = () => {
+        if (shown) {
+          const active = performance.now() - lastMove < 1400;
+          energy += ((active ? 1 : 0) - energy) * (active ? 0.05 : 0.012);
+          step(3);
+          draw();
+          const alive = energy > 0.35;
+          flatTag?.classList.toggle('is-alive', alive);
+          if (flatTag) flatTag.textContent = alive ? 'SIGNAL' : 'FLATLINE';
+          if (bpmOut) bpmOut.textContent = alive ? `${Math.round(60 + energy * 12)} BPM` : '— BPM';
+        }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
+  }
+</script>
+
+<style>
+  .glitch {
+    position: relative;
+    width: fit-content;
+    color: var(--color-on-dark);
+  }
+  .glitch::before,
+  .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .glitch::before {
+    color: #f0455a;
+  }
+  .glitch::after {
+    color: #5ad1ff;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .glitch::before {
+      animation: glitch-a 3.2s steps(1) infinite;
+    }
+    .glitch::after {
+      animation: glitch-b 3.2s steps(1) infinite;
+    }
+  }
+  @keyframes glitch-a {
+    0%,
+    86%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+    88% {
+      opacity: 0.85;
+      transform: translate(-4px, 1px);
+      clip-path: inset(10% 0 55% 0);
+    }
+    92% {
+      opacity: 0.85;
+      transform: translate(3px, -1px);
+      clip-path: inset(60% 0 8% 0);
+    }
+  }
+  @keyframes glitch-b {
+    0%,
+    87%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+    89% {
+      opacity: 0.7;
+      transform: translate(4px, 0);
+      clip-path: inset(40% 0 30% 0);
+    }
+    93% {
+      opacity: 0.7;
+      transform: translate(-3px, 1px);
+      clip-path: inset(5% 0 75% 0);
+    }
+  }
+
+  .scope {
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid var(--color-carbon-line);
+    background: #0b0b0b;
+    box-shadow:
+      0 0 0 6px rgb(255 255 255 / 0.03),
+      0 40px 80px -40px rgb(215 38 61 / 0.5);
+    touch-action: pan-y;
+    cursor: crosshair;
+  }
+  .scope-head,
+  .scope-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 12px 16px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--color-on-dark-3);
+  }
+  .scope-head {
+    border-bottom: 1px solid var(--color-carbon-line);
+  }
+  .scope-foot {
+    border-top: 1px solid var(--color-carbon-line);
+  }
+  .scope-canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+  }
+  .rec {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #f0455a;
+  }
+  .flat-tag {
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--color-outline-dark);
+    color: var(--color-on-dark-2);
+    letter-spacing: 0.08em;
+    transition:
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .flat-tag.is-alive {
+    border-color: #f0455a;
+    color: #ff8a98;
+  }
+</style>

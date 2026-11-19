@@ -50,7 +50,13 @@
     "pageEyebrow": "Contact",
     "emailLabel": "Email",
     "linkedinLabel": "LinkedIn",
-    "locationLabel": "Location"
+    "locationLabel": "Location",
+    "copy": "Copy",
+    "copied": "Copied",
+    "localTime": "Local time",
+    "replyIn": "I reply in",
+    "writeEmail": "Write an email",
+    "openProfile": "Open profile"
   },
   "projects": {
     "metaTitle": "Projects — Nawar Witti",
@@ -124,7 +130,8 @@
     "metaDescription": "This page does not exist.",
     "eyebrow": "404",
     "heading": "Flatline. This page does not exist.",
-    "link": "← Back to home"
+    "link": "← Back to home",
+    "hint": "Move the mouse or drag over the screen to bring the signal back."
   },
   "langNames": {
     "en": "EN",

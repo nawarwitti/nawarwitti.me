@@ -61,7 +61,13 @@
     "pageEyebrow": "تواصل",
     "emailLabel": "البريد الإلكتروني",
     "linkedinLabel": "LinkedIn",
-    "locationLabel": "الموقع"
+    "locationLabel": "الموقع",
+    "copy": "نسخ",
+    "copied": "تم النسخ",
+    "localTime": "الوقت المحلي",
+    "replyIn": "أردّ باللغات",
+    "writeEmail": "اكتب رسالة",
+    "openProfile": "فتح الحساب"
   },
   "projects": {
     "metaTitle": "المشاريع — نوار وتي",
@@ -135,6 +141,7 @@
     "metaDescription": "هذه الصفحة غير موجودة.",
     "eyebrow": "404",
     "heading": "خط مستقيم. هذه الصفحة غير موجودة.",
-    "link": "العودة إلى الرئيسية"
+    "link": "العودة إلى الرئيسية",
+    "hint": "حرّك الماوس أو اسحب على الشاشة لإعادة الإشارة."
   }
 }
