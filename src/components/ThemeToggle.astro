@@ -40,13 +40,23 @@ const { ui } = Astro.props;
   buttons.forEach((b) =>
     b.addEventListener('click', () => {
       const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      root.dataset.theme = next;
+      const apply = () => {
+        root.dataset.theme = next;
+        sync();
+      };
       try {
         localStorage.setItem('theme', next);
       } catch {
         /* private mode: the choice just isn't remembered */
       }
-      sync();
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced || !('startViewTransition' in document)) return apply();
+      // Reveal the new theme in a circle growing from the button.
+      const r = b.getBoundingClientRect();
+      root.style.setProperty('--tx', `${r.left + r.width / 2}px`);
+      root.style.setProperty('--ty', `${r.top + r.height / 2}px`);
+      root.classList.add('theme-vt');
+      document.startViewTransition(apply).finished.finally(() => root.classList.remove('theme-vt'));
     }),
   );
   sync();

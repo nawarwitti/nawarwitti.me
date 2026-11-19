@@ -614,3 +614,57 @@ html[dir='rtl'] .section-link:hover .section-link-arrow {
 main:focus {
   outline: none;
 }
+
+/* ---------- Dark mode ----------
+   The theme is set on <html data-theme> before paint (BaseLayout). Most of the site is built
+   from the colour tokens, so dark mode mostly swaps the tokens. */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-paper: #0d0d0c;
+  --color-card: #171716;
+  --color-card-border: #2b2b28;
+  --color-divider: #2b2b28;
+  --color-chip: #232321;
+  --color-chip-text: #d9d7d0;
+  --color-ink: #f2f0ea;
+  --color-ink-2: #c3c1ba;
+  --color-ink-3: #9d9b93;
+  --color-carbon: #161615;
+  --color-carbon-line: #2c2c29;
+  --color-carbon-raised: #20201e;
+  --color-outline-dark: #5a5a54;
+  --color-pulse-text-light: #ff6b7e;
+  --color-pulse-tint: #3a1218;
+  --color-pulse-deep: #ffc9cf;
+}
+html[data-theme='dark'] body {
+  background-color: var(--color-paper);
+}
+/* Dark panels sitting on the (now dark) page get a thin edge so they still read as panels */
+html[data-theme='dark'] .on-dark[class*='rounded-'] {
+  box-shadow: inset 0 0 0 1px var(--color-carbon-line);
+}
+/* Schematics and drawings keep a light backing so their lines stay readable */
+html[data-theme='dark'] img.object-contain.bg-card {
+  background-color: #ecebe6;
+}
+/* Buttons that are "carbon on paper" in light mode */
+html[data-theme='dark'] .btn-outline-light {
+  border-color: var(--color-outline-dark);
+}
+
+/* Switching theme: the new colours spread out in a circle from the toggle button */
+html.theme-vt::view-transition-old(root) {
+  animation: none;
+}
+html.theme-vt::view-transition-new(root) {
+  animation: theme-reveal 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--tx, 50%) var(--ty, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--tx, 50%) var(--ty, 0));
+  }
+}
