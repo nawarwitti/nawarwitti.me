@@ -6,18 +6,18 @@ interface Props {
   ui: Ui;
   locale: Locale;
   name: string;
-  cv: string;
 }
-const { ui, locale, name, cv } = Astro.props;
+const { ui, locale, name } = Astro.props;
 const path = Astro.url.pathname;
 
 const links = [
   { href: localePath(locale, '/projects/'), label: ui.nav.projects },
   { href: localePath(locale, '/experience/'), label: ui.nav.experience },
-  { href: localePath(locale, '/about/'), label: ui.nav.about },
   { href: localePath(locale, '/contact/'), label: ui.nav.contact },
 ];
 const isActive = (href: string) => path.startsWith(href);
+const aboutHref = localePath(locale, '/about/');
+const aboutActive = isActive(aboutHref);
 ---
 
 <header class="vt-header on-dark top-0 z-40 border-b border-carbon-line bg-carbon md:sticky md:bg-carbon/85 md:backdrop-blur-md">
@@ -49,12 +49,25 @@ const isActive = (href: string) => path.startsWith(href);
         ))}
         <li>
           <a
-            href={cv}
-            data-goatcounter-click="cv-download"
-            download
-            class="inline-flex min-h-11 items-center rounded-[6px] border border-outline-dark px-4 text-on-dark no-underline hover:border-on-dark-3"
+            href={aboutHref}
+            aria-current={aboutActive ? 'page' : undefined}
+            class:list={[
+              'about-pill group inline-flex min-h-11 items-center gap-2 rounded-full border px-4 no-underline transition-colors duration-200',
+              aboutActive
+                ? 'border-pulse bg-pulse text-white'
+                : 'border-pulse/60 text-on-dark hover:border-pulse hover:bg-pulse/15',
+            ]}
           >
-            {ui.nav.cv}
+            <span class="relative flex h-2 w-2" aria-hidden="true">
+              <span class="about-ping absolute inline-flex h-full w-full rounded-full bg-pulse-text-dark opacity-70"></span>
+              <span
+                class:list={[
+                  'relative inline-flex h-2 w-2 rounded-full',
+                  aboutActive ? 'bg-white' : 'bg-pulse-text-dark',
+                ]}
+              ></span>
+            </span>
+            {ui.nav.about}
           </a>
         </li>
         <li>

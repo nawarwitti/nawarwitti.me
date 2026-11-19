@@ -43,9 +43,16 @@ const selected = projects.filter((p) => p.slug !== featured.slug).slice(0, 4);
         {ui.home.allProjectsLink}
       </a>
     </div>
-    <div class="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-5" data-stagger>
-      {selected.map((p) => (
-        <ProjectCard ui={ui} locale={locale} project={p} />
+    <!-- Bento grid: one large card, two small, one wide -->
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+      {selected.map((p, i) => (
+        <ProjectCard
+          ui={ui}
+          locale={locale}
+          project={p}
+          variant={i === 0 ? 'large' : i === 3 ? 'wide' : 'default'}
+          class={i === 0 ? 'sm:col-span-2 lg:row-span-2' : i === 3 ? 'sm:col-span-2' : undefined}
+        />
       ))}
     </div>
   </section>

@@ -1,11 +1,22 @@
 ---
+// "About me": the CV as a web page. Everything comes from the content files
+// (profile, experience, skills, projects) — the same facts as the CV.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PulseLine from '../components/PulseLine.astro';
 import CircuitBackdrop from '../components/CircuitBackdrop.astro';
 import Placeholder from '../components/Placeholder.astro';
-import SkillGroup from '../components/SkillGroup.astro';
+import StatusBadge from '../components/StatusBadge.astro';
 import ContactCTA from '../components/ContactCTA.astro';
-import { getProfile, getSkills, getUi, type Locale } from '../lib/content';
+import {
+  companyDates,
+  getExperience,
+  getProfile,
+  getProjects,
+  getSkills,
+  getUi,
+  projectUrl,
+  type Locale,
+} from '../lib/content';
 
 interface Props {
   locale: Locale;
@@ -14,80 +25,460 @@ const { locale } = Astro.props;
 const ui = await getUi(locale);
 const profile = await getProfile(locale);
 const skills = await getSkills(locale);
+const jobs = await getExperience(locale);
+const projects = await getProjects(locale);
+const keyProject = projects.find((p) => p.data.featured) ?? projects[0];
 const photo = profile.photo?.src ? profile.photo : undefined;
+
+// "Arabic (native)" → name "Arabic", level "native"
+const languages = skills.languages.items.map((item, i) => {
+  const m = item.match(/^(.*?)\s*\((.*)\)\s*$/);
+  return {
+    name: m ? m[1] : item,
+    level: m ? m[2] : '',
+    score: skills.languages.levels?.[i] ?? 0,
+  };
+});
+const linkedinShort = profile.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const [lead, ...rest] = profile.about;
 ---
 
-<BaseLayout title={ui.about.metaTitle} description={ui.about.metaDescription} locale={locale}>
+<BaseLayout
+  title={ui.about.metaTitle}
+  description={ui.about.metaDescription}
+  locale={locale}
+  preloadImage={photo?.src}
+>
+  <!-- Header band: photo, name, title -->
   <section class="on-dark relative isolate overflow-hidden bg-carbon text-on-dark">
     <CircuitBackdrop variant="band" />
-    <div class="container-page relative pt-16 pb-12 sm:pt-20">
-      <p class="eyebrow mb-4 text-pulse-text-dark">{ui.about.eyebrow}</p>
-      <h1 class="max-w-[900px] text-[38px] leading-[1.1] sm:text-[54px]">{ui.about.heading}</h1>
-    </div>
-    <PulseLine variant="title" animate sweep class="relative" />
-  </section>
-
-  <section class="container-page flex flex-wrap items-start gap-12 pt-14">
-    {photo && (
-      <div class="flex flex-[1_1_260px] justify-center lg:order-last lg:justify-start">
-        <figure class="group relative w-full max-w-[300px]">
+    <div class="container-page relative flex flex-wrap items-center gap-x-12 gap-y-8 pt-14 pb-12 sm:pt-20">
+      {photo && (
+        <figure class="group relative w-[120px] shrink-0 sm:w-[200px]">
           <span
-            class="absolute inset-0 translate-x-3 translate-y-3 rounded-[12px] border-2 border-pulse transition-transform duration-500 group-hover:translate-x-4 group-hover:translate-y-4 rtl:-translate-x-3 rtl:group-hover:-translate-x-4 motion-reduce:transition-none"
+            class="absolute inset-0 translate-x-2.5 translate-y-2.5 rounded-[14px] border-2 border-pulse transition-transform duration-500 group-hover:translate-x-3.5 group-hover:translate-y-3.5 rtl:-translate-x-2.5 rtl:group-hover:-translate-x-3.5 motion-reduce:transition-none"
             aria-hidden="true"
           ></span>
           <Placeholder
             label={photo.label}
             src={photo.src}
             alt={photo.alt}
-            width={300}
-            height={375}
+            width={200}
+            height={250}
             loading="eager"
-            class="relative aspect-[4/5] h-auto w-full rounded-[12px]"
+            class="relative aspect-[4/5] h-auto w-full rounded-[14px]"
           />
         </figure>
+      )}
+      <div class="min-w-0 flex-[1_1_420px]">
+        <p class="eyebrow mb-3 text-pulse-text-dark">{ui.about.eyebrow}</p>
+        <h1 class="text-[42px] leading-[1.05] sm:text-[60px]">{profile.name}</h1>
+        <p class="mt-4 max-w-[640px] text-lg leading-relaxed text-on-dark-2">{profile.headline}</p>
+        <ul class="mt-6 flex flex-wrap gap-2.5 text-[15px]">
+          <li>
+            <a href={`mailto:${profile.email}`} class="chip-dark" data-goatcounter-click="email">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h18v12H3z M3 6l9 7 9-7" />
+              </svg>
+              {profile.email}
+            </a>
+          </li>
+          <li>
+            <a
+              href={profile.linkedin}
+              rel="me noopener"
+              target="_blank"
+              class="chip-dark"
+              data-goatcounter-click="linkedin"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9h3.5v11H4z M5.75 3.5a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8z M10 9h3.4v1.6c.6-1 1.9-1.9 3.7-1.9 3.4 0 4 2.2 4 5.1V20h-3.5v-5.4c0-1.3 0-2.9-1.8-2.9s-2.1 1.4-2.1 2.8V20H10z" />
+              </svg>
+              {linkedinShort}
+            </a>
+          </li>
+          <li class="chip-dark">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z M12 7a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z" />
+            </svg>
+            {profile.location}
+          </li>
+        </ul>
       </div>
-    )}
-    <div class="flex max-w-[760px] min-w-0 flex-[999_1_480px] flex-col gap-5" data-stagger>
-      {profile.about.map((para) => (
-        <p class="text-lg leading-[1.7] text-ink-2">{para}</p>
-      ))}
     </div>
+    <PulseLine variant="title" animate sweep class="relative" />
   </section>
 
-  <section class="container-page pt-16">
-    <h2 class="mb-8 text-[30px] sm:text-[34px]">{ui.about.skillsHeading}</h2>
-    <div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-12">
-      <SkillGroup group={skills.engineering} tone="light" headingLevel="h3" />
-      <SkillGroup group={skills.business} tone="light" headingLevel="h3" />
-      <SkillGroup group={skills.languages} tone="light" headingLevel="h3" />
-    </div>
-  </section>
+  <div class="container-page grid gap-12 pt-14 pb-24 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
+    <!-- Main column -->
+    <div class="min-w-0">
+      <section aria-labelledby="profile-h">
+        <h2 id="profile-h" class="cv-heading">
+          {ui.about.profileHeading}
+        </h2>
+        <p class="font-serif text-[22px] leading-[1.5] text-ink sm:text-[25px]">{lead}</p>
+        <div class="mt-5 flex flex-col gap-4" data-stagger>
+          {rest.map((para) => (
+            <p class="text-[17px] leading-[1.75] text-ink-2">{para}</p>
+          ))}
+        </div>
+      </section>
 
-  <section class="container-page grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-12 pt-16 pb-24">
-    <div>
-      <h2 class="mb-6 text-[30px] sm:text-[34px]">{ui.about.educationHeading}</h2>
-      <ul class="flex flex-col">
+      <section aria-labelledby="exp-h" class="mt-16">
+        <h2 id="exp-h" class="cv-heading">
+          {ui.about.experienceHeading}
+        </h2>
+        <ol class="cv-timeline" data-stagger>
+          {jobs.map((job) => (
+            <li class="cv-job">
+              <span class="cv-node" aria-hidden="true"></span>
+              <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <h3 class="text-[24px] leading-tight">{job.company}</h3>
+                <p class="font-mono text-[13px] text-ink-3">
+                  {companyDates(job.roles)} · {job.location}
+                </p>
+              </div>
+              {job.roles.length > 1 ? (
+                <ol class="cv-ladder mt-3">
+                  {job.roles.map((r, i) => (
+                    <li class:list={{ 'is-current': i === 0 }}>
+                      <span class="font-semibold text-ink">{r.role}</span>
+                      <span class="font-mono text-[12px] text-ink-3">{r.dates}</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p class="mt-1.5 text-[17px] font-semibold text-pulse-text-light">
+                  {job.roles[0].role}
+                </p>
+              )}
+              <ul class="mt-3 flex flex-col gap-1.5 text-[15.5px] leading-relaxed text-ink-2">
+                {job.bullets.map((b) => (
+                  <li class="cv-bullet">{b}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="edu-h" class="mt-16">
+        <h2 id="edu-h" class="cv-heading">
+          {ui.about.educationHeading}
+        </h2>
         {profile.education.map((e) => (
-          <li class="border-t border-divider py-5">
-            <p class="font-mono text-sm text-ink-3">{e.dates}</p>
-            <h3 class="mt-1.5 font-sans text-lg font-semibold">{e.degree}</h3>
-            <p class="mt-1 text-base text-ink-2">{e.school}</p>
-          </li>
+          <div
+            class="relative overflow-hidden rounded-[14px] border border-card-border bg-card p-6 sm:p-7"
+            data-reveal
+          >
+            <p class="font-mono text-[13px] text-pulse-text-light">{e.dates}</p>
+            <h3 class="mt-2 font-sans text-[20px] font-semibold leading-snug">{e.degree}</h3>
+            <p class="mt-1 text-ink-2">{e.school}</p>
+            <svg
+              class="pointer-events-none absolute -end-4 -bottom-6 h-28 w-28 text-pulse/10"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                fill="currentColor"
+                d="M12 3 1 9l11 6 9-4.9V17h2V9z M5 13.2V17l7 4 7-4v-3.8L12 17z"
+              />
+            </svg>
+          </div>
         ))}
-      </ul>
+      </section>
+
+      {keyProject && (
+        <section aria-labelledby="key-h" class="mt-16">
+          <h2 id="key-h" class="cv-heading">
+            {ui.about.keyProjectHeading}
+          </h2>
+          <a
+            href={projectUrl(locale, keyProject.slug)}
+            class="group relative grid overflow-hidden rounded-[14px] border border-card-border bg-card no-underline transition-shadow duration-300 hover:shadow-[0_24px_50px_-28px_rgb(17_17_17_/_0.5)] sm:grid-cols-[220px_1fr]"
+            data-glow
+            data-reveal
+          >
+            <div class="overflow-hidden border-b border-card-border bg-carbon sm:border-e sm:border-b-0">
+              <Placeholder
+                label={keyProject.data.cover.label}
+                src={keyProject.data.cover.src}
+                alt=""
+                fit={keyProject.data.cover.fit}
+                width={220}
+                height={180}
+                class="h-[180px] w-full border-0 transition-transform duration-500 group-hover:scale-105 sm:h-full"
+              />
+            </div>
+            <div class="p-6">
+              <StatusBadge
+                status={keyProject.data.status}
+                label={ui.projects.status[keyProject.data.status]}
+              />
+              <h3 class="mt-3 text-[22px] leading-tight text-ink">{keyProject.data.title}</h3>
+              {keyProject.data.context && (
+                <p class="mt-2 text-[14px] text-ink-3">{keyProject.data.context}</p>
+              )}
+              <p class="mt-3 text-[15.5px] leading-relaxed text-ink-2">{keyProject.data.summary}</p>
+              <span class="link-light mt-4 inline-block text-[15px] group-hover:underline">
+                {ui.home.caseStudyLink}
+              </span>
+            </div>
+          </a>
+        </section>
+      )}
     </div>
-    <div>
-      <h2 class="mb-6 text-[30px] sm:text-[34px]">{ui.about.certificationsHeading}</h2>
-      <ul class="flex flex-col">
-        {profile.certifications.map((c) => (
-          <li class="border-t border-divider py-3.5">
-            <p class="text-base text-ink">{c.name}</p>
-            {c.issuer && <p class="mt-0.5 font-mono text-[13px] text-ink-3">{c.issuer}</p>}
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
+
+    <!-- Side column: languages, skills, certifications -->
+    <aside class="flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start">
+      <section class="cv-card" aria-labelledby="lang-h">
+        <h2 id="lang-h" class="cv-card-title">
+          {ui.about.languagesHeading}
+        </h2>
+        <ul class="flex flex-col gap-4">
+          {languages.map((l) => (
+            <li>
+              <div class="flex items-baseline justify-between gap-3">
+                <span class="font-semibold">{l.name}</span>
+                <span class="text-[13px] text-ink-3">{l.level}</span>
+              </div>
+              {l.score > 0 && (
+                <div
+                  class="mt-2 grid grid-cols-5 gap-1"
+                  role="img"
+                  aria-label={ui.about.levelOf5.replace('{n}', String(l.score))}
+                >
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <span
+                      class:list={['cv-meter', { 'is-on': n <= l.score }]}
+                      style={`--i:${n}`}
+                    ></span>
+                  ))}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {[skills.engineering, skills.business].map((g) => (
+        <section class="cv-card" aria-label={g.label}>
+          <h2 class="cv-card-title">{g.label}</h2>
+          <ul class="flex flex-wrap gap-2">
+            {g.items.map((s) => (
+              <li class="cv-chip">{s}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <section class="cv-card" aria-labelledby="cert-h">
+        <h2 id="cert-h" class="cv-card-title">
+          {ui.about.certificationsHeading}
+        </h2>
+        <ul class="flex flex-col">
+          {profile.certifications.map((c) => (
+            <li class="border-t border-divider py-2.5 first:border-t-0 first:pt-0">
+              <p class="text-[15px] leading-snug text-ink">{c.name}</p>
+              {c.issuer && <p class="mt-0.5 font-mono text-[12px] text-ink-3">{c.issuer}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </aside>
+  </div>
 
   <ContactCTA ui={ui} profile={profile} />
 </BaseLayout>
+
+<style>
+  .chip-dark {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    border-radius: 999px;
+    border: 1px solid var(--color-outline-dark);
+    background: rgb(255 255 255 / 0.04);
+    padding: 0 16px;
+    color: var(--color-on-dark);
+    text-decoration: none;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+  a.chip-dark:hover {
+    border-color: var(--color-pulse);
+    background: rgb(215 38 61 / 0.12);
+  }
+  .chip-dark svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: var(--color-pulse-text-dark);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+  .chip-dark svg path[d^='M4 9h'] {
+    fill: var(--color-pulse-text-dark);
+    stroke: none;
+  }
+
+  .cv-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    font-size: 30px;
+  }
+  .cv-heading::after {
+    content: '';
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(
+      to right,
+      var(--color-pulse),
+      var(--color-divider) 30%,
+      transparent
+    );
+  }
+  :global([dir='rtl']) .cv-heading::after {
+    background: linear-gradient(to left, var(--color-pulse), var(--color-divider) 30%, transparent);
+  }
+
+  /* Experience timeline: a rail with a pad for each job */
+  .cv-timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    padding-inline-start: 30px;
+  }
+  .cv-timeline::before {
+    content: '';
+    position: absolute;
+    inset-block: 8px 8px;
+    inset-inline-start: 6px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--color-pulse), var(--color-divider) 40%);
+  }
+  .cv-job {
+    position: relative;
+  }
+  .cv-node {
+    position: absolute;
+    top: 9px;
+    inset-inline-start: -30px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--color-pulse);
+    background: var(--color-paper);
+    transition:
+      background-color 0.3s,
+      box-shadow 0.3s;
+  }
+  .cv-job:hover .cv-node {
+    background: var(--color-pulse);
+    box-shadow: 0 0 0 5px rgb(215 38 61 / 0.15);
+  }
+  /* Role progression (newest first) */
+  .cv-ladder {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-inline-start: 2px dashed var(--color-card-border);
+    padding-inline-start: 14px;
+  }
+  .cv-ladder li {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+  }
+  .cv-ladder li::before {
+    content: '';
+    position: absolute;
+    top: 0.55em;
+    inset-inline-start: -19px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-card-border);
+  }
+  .cv-ladder li.is-current::before {
+    background: var(--color-pulse);
+  }
+  .cv-ladder li.is-current span:first-child {
+    color: var(--color-pulse-text-light);
+  }
+  .cv-bullet {
+    position: relative;
+    padding-inline-start: 18px;
+  }
+  .cv-bullet::before {
+    content: '';
+    position: absolute;
+    top: 0.72em;
+    inset-inline-start: 0;
+    width: 8px;
+    height: 2px;
+    background: var(--color-pulse);
+  }
+
+  /* Side cards */
+  .cv-card {
+    border-radius: 14px;
+    border: 1px solid var(--color-card-border);
+    background: var(--color-card);
+    padding: 22px;
+  }
+  .cv-card-title {
+    margin-bottom: 14px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-pulse-text-light);
+  }
+  .cv-chip {
+    border-radius: 999px;
+    background: var(--color-chip);
+    padding: 6px 12px;
+    font-size: 14px;
+    color: var(--color-chip-text);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .cv-chip:hover {
+    background: var(--color-pulse-tint);
+    color: var(--color-pulse-deep);
+  }
+  .cv-meter {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--color-chip);
+  }
+  .cv-meter.is-on {
+    background: var(--color-pulse);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cv-meter.is-on {
+      transform-origin: left;
+      animation: meter-fill 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-delay: calc(300ms + var(--i) * 80ms);
+    }
+    :global([dir='rtl']) .cv-meter.is-on {
+      transform-origin: right;
+    }
+  }
+  @keyframes meter-fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+</style>

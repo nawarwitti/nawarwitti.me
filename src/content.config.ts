@@ -86,6 +86,8 @@ const skillGroup = z.object({
   label: z.string(),
   heading: z.string(),
   items: z.array(z.string()),
+  // Languages only: level of each item on LinkedIn's 5-step scale (5 = native).
+  levels: z.array(z.number().int().min(1).max(5)).optional(),
 });
 
 const skills = defineCollection({

@@ -7,7 +7,6 @@
     "experience": "Deneyim",
     "about": "Hakkımda",
     "contact": "İletişim",
-    "cv": "CV indir",
     "languageLabel": "Dil"
   },
   "langNames": {
@@ -31,8 +30,8 @@
     "eyebrow": "Elektrik-Elektronik Mühendisi — Tıbbi Cihazlar — Teknik Satış",
     "buttons": {
       "projects": "Projeleri gör",
-      "cv": "CV indir",
-      "linkedin": "LinkedIn"
+      "linkedin": "LinkedIn",
+      "about": "Hakkımda"
     },
     "featuredLabel": "Öne çıkan proje",
     "signalChainLabel": "Sinyal zinciri",
@@ -52,8 +51,7 @@
     "pageEyebrow": "İletişim",
     "emailLabel": "E-posta",
     "linkedinLabel": "LinkedIn",
-    "locationLabel": "Konum",
-    "cvLabel": "CV"
+    "locationLabel": "Konum"
   },
   "projects": {
     "metaTitle": "Projeler — Nawar Witti",
@@ -97,7 +95,14 @@
     "heading": "Pazarı da tanıyan bir mühendis",
     "skillsHeading": "Yetkinlikler",
     "educationHeading": "Eğitim",
-    "certificationsHeading": "Sertifikalar"
+    "certificationsHeading": "Sertifikalar",
+    "profileHeading": "Profil",
+    "experienceHeading": "Deneyim",
+    "contactHeading": "İletişim",
+    "languagesHeading": "Diller",
+    "keyProjectHeading": "Öne çıkan proje",
+    "coreHeading": "Temel yetkinlikler",
+    "levelOf5": "Seviye {n} / 5"
   },
   "notFound": {
     "metaTitle": "Sayfa bulunamadı — Nawar Witti",

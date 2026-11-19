@@ -10,19 +10,40 @@ interface Props {
   project: Project;
   showTags?: boolean;
   headingLevel?: 'h2' | 'h3';
+  /** Bento layout on the home page: 'large' = tall card, 'wide' = image beside the text. */
+  variant?: 'default' | 'large' | 'wide';
+  class?: string;
 }
-const { ui, locale, project, showTags = false, headingLevel = 'h3' } = Astro.props;
+const {
+  ui,
+  locale,
+  project,
+  showTags = false,
+  headingLevel = 'h3',
+  variant = 'default',
+  class: className,
+} = Astro.props;
 const p = project.data;
 const Heading = headingLevel;
 ---
 
 <article
-  class="group relative flex flex-col overflow-hidden rounded-[12px] border border-card-border bg-card transition duration-300 hover:-translate-y-1 hover:border-ink-3 hover:shadow-[0_18px_40px_-20px_rgb(17_17_17_/_0.45)] motion-reduce:hover:translate-y-0"
+  class:list={[
+    'group relative flex overflow-hidden rounded-[12px] border border-card-border bg-card transition duration-300 hover:-translate-y-1 hover:border-ink-3 hover:shadow-[0_18px_40px_-20px_rgb(17_17_17_/_0.45)] motion-reduce:hover:translate-y-0',
+    variant === 'wide' ? 'flex-col sm:flex-row' : 'flex-col',
+    className,
+  ]}
   data-tags={p.tags.join('|')}
   data-glow
   data-tilt
 >
-  <div class="overflow-hidden border-b border-card-border">
+  <div
+    class:list={[
+      'overflow-hidden border-card-border',
+      variant === 'wide' ? 'border-b sm:w-[45%] sm:shrink-0 sm:border-e sm:border-b-0' : 'border-b',
+      variant === 'large' && 'relative min-h-[220px] flex-1 md:min-h-[300px]',
+    ]}
+  >
     <Placeholder
       label={p.cover.label}
       src={p.cover.src}
@@ -30,14 +51,21 @@ const Heading = headingLevel;
       fit={p.cover.fit}
       width={400}
       height={170}
-      class="h-[170px] w-full border-0 transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
+      class:list={[
+        'w-full border-0 transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100',
+        variant === 'large'
+          ? 'absolute inset-0 h-full'
+          : variant === 'wide'
+            ? 'h-[190px] sm:h-full'
+            : 'h-[170px]',
+      ]}
     />
   </div>
   <span
-    class="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-pulse transition-transform duration-500 group-hover:scale-x-100 rtl:origin-right"
+    class="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-0.5 origin-left scale-x-0 bg-pulse transition-transform duration-500 group-hover:scale-x-100 rtl:origin-right"
     aria-hidden="true"
   ></span>
-  <div class="flex flex-grow flex-col gap-2.5 p-5">
+  <div class:list={['flex flex-col gap-2.5 p-5', variant !== 'large' && 'flex-grow']}>
     <p class="font-mono text-xs text-pulse-text-light">{p.tags[0]}</p>
     <Heading class="text-[21px] leading-[1.25]">
       <a

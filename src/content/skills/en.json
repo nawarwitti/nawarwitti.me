@@ -27,6 +27,7 @@
   "languages": {
     "label": "Languages",
     "heading": "Languages",
-    "items": ["Arabic (native)", "Turkish (full professional)", "English (professional working)"]
+    "items": ["Arabic (native)", "Turkish (full professional)", "English (professional working)"],
+    "levels": [5, 4, 3]
   }
 }

@@ -1,0 +1,128 @@
+---
+// Projects page: one project as a wide numbered row (image on one side, text on the other,
+// sides alternate down the page).
+import Placeholder from './Placeholder.astro';
+import StatusBadge from './StatusBadge.astro';
+import Tag from './Tag.astro';
+import { projectUrl, type Locale, type Project, type Ui } from '../lib/content';
+
+interface Props {
+  ui: Ui;
+  locale: Locale;
+  project: Project;
+  index: number;
+}
+const { ui, locale, project, index } = Astro.props;
+const p = project.data;
+const num = String(index + 1).padStart(2, '0');
+const stats = p.results.slice(0, 2);
+const href = projectUrl(locale, project.slug);
+---
+
+<article
+  class:list={[
+    'project-row group relative grid items-center gap-8 md:grid-cols-2 md:gap-14',
+    { 'is-flipped': index % 2 === 1 },
+  ]}
+  data-tags={p.tags.join('|')}
+>
+  <a
+    href={href}
+    class="row-media relative block overflow-hidden rounded-[16px] border border-card-border bg-carbon"
+    tabindex="-1"
+    aria-hidden="true"
+    data-glow
+  >
+    <Placeholder
+      label={p.cover.label}
+      src={p.cover.src}
+      alt=""
+      fit={p.cover.fit}
+      width={560}
+      height={340}
+      class="aspect-[16/10] h-auto w-full border-0 transition-transform duration-700 group-hover:scale-[1.05] motion-reduce:group-hover:scale-100"
+    />
+    <span class="row-num" aria-hidden="true">
+      {num}
+    </span>
+  </a>
+
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center gap-2">
+      <StatusBadge status={p.status} label={ui.projects.status[p.status]} />
+      {p.contextTags.slice(0, 2).map((t) => (
+        <span class="font-mono text-[12px] text-ink-3">{t}</span>
+      ))}
+    </div>
+    <h2 class="mt-3 text-[28px] leading-[1.15] sm:text-[34px]">
+      <a
+        href={href}
+        class="text-ink no-underline decoration-pulse decoration-2 underline-offset-[6px] group-hover:underline"
+      >
+        {p.title}
+      </a>
+    </h2>
+    <p class="mt-3 text-[17px] leading-[1.65] text-ink-2">{p.summary}</p>
+    {stats.length > 0 && (
+      <dl class="mt-5 flex flex-wrap gap-3">
+        {stats.map((s) => (
+          <div class="rounded-[10px] border border-card-border bg-card px-4 py-2.5">
+            <dt class="sr-only">{s.label}</dt>
+            <dd class="font-serif text-[20px] leading-tight">{s.value}</dd>
+            <dd class="mt-0.5 text-[12px] text-ink-3">{s.label}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+    <div class="mt-5 flex flex-wrap gap-2">
+      {p.tags.map((t) => (
+        <Tag>{t}</Tag>
+      ))}
+    </div>
+    <a
+      href={href}
+      class="row-cta mt-6 inline-flex min-h-11 items-center gap-2 font-medium text-pulse-text-light no-underline"
+    >
+      {ui.home.caseStudyLink.replace(/\s*[→←]\s*$/, '')}
+      <span class="row-arrow" aria-hidden="true">
+        →
+      </span>
+    </a>
+  </div>
+</article>
+
+<style>
+  @media (min-width: 768px) {
+    .project-row.is-flipped .row-media {
+      order: 2;
+    }
+  }
+  .row-num {
+    position: absolute;
+    top: 14px;
+    inset-inline-start: 16px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 500;
+    color: #fff;
+    background: rgb(17 17 17 / 0.72);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 999px;
+    padding: 4px 12px;
+    backdrop-filter: blur(6px);
+  }
+  .row-arrow {
+    display: inline-block;
+    transition: transform 0.25s;
+  }
+  :global([dir='rtl']) .row-arrow {
+    transform: scaleX(-1);
+  }
+  .project-row:hover .row-arrow,
+  .row-cta:focus-visible .row-arrow {
+    transform: translateX(6px);
+  }
+  :global([dir='rtl']) .project-row:hover .row-arrow {
+    transform: scaleX(-1) translateX(6px);
+  }
+</style>

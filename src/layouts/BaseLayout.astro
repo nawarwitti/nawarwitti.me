@@ -35,8 +35,17 @@ interface Props {
   locale: Locale;
   image?: string;
   type?: 'website' | 'article';
+  /** An image at the top of the page (e.g. the About photo): fetched before everything else. */
+  preloadImage?: string;
 }
-const { title, description, locale, image = '/og-image.png', type = 'website' } = Astro.props;
+const {
+  title,
+  description,
+  locale,
+  image = '/og-image.png',
+  type = 'website',
+  preloadImage,
+} = Astro.props;
 
 const ui = await getUi(locale);
 const profile = await getProfile(locale);
@@ -99,6 +108,7 @@ const person = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
+    {preloadImage && <link rel="preload" href={preloadImage} as="image" fetchpriority="high" />}
     {/* Preload the fonts the first screen needs, so the headline doesn't swap fonts late. */}
     {preloadFonts.map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
@@ -127,7 +137,7 @@ const person = {
       {ui.skipLink}
     </a>
     <ReadingProgress />
-    <Header ui={ui} locale={locale} name={profile.name} cv={profile.cv} />
+    <Header ui={ui} locale={locale} name={profile.name} />
     <main id="main" class="relative flex-1">
       <CircuitTrace />
       <slot />

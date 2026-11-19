@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import ProjectRow from '../components/ProjectRow.astro';
 import PulseLine from '../components/PulseLine.astro';
 import CircuitBackdrop from '../components/CircuitBackdrop.astro';
 import { getProjects, getUi, type Locale } from '../lib/content';
@@ -24,12 +24,16 @@ const tags = [...new Set(projects.flatMap((p) => p.data.tags))];
     <PulseLine variant="title" animate sweep class="relative" />
   </section>
 
-  <section class="container-page pt-12 pb-24">
+  <section class="container-page pt-12 pb-28">
     <div class="mb-8" data-filter hidden>
       <p id="filter-label" class="mb-3 font-mono text-[13px] text-ink-3">
         {ui.projects.filterLabel}
       </p>
-      <div role="group" aria-labelledby="filter-label" class="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-labelledby="filter-label"
+        class="filter-row -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+      >
         <button type="button" class="filter-btn" data-tag="" aria-pressed="true">
           {ui.projects.filterAll}
         </button>
@@ -41,9 +45,9 @@ const tags = [...new Set(projects.flatMap((p) => p.data.tags))];
       </div>
     </div>
 
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5" data-grid data-stagger>
-      {projects.map((p) => (
-        <ProjectCard ui={ui} locale={locale} project={p} showTags headingLevel="h2" />
+    <div class="flex flex-col gap-16 sm:gap-24" data-grid data-stagger>
+      {projects.map((p, i) => (
+        <ProjectRow ui={ui} locale={locale} project={p} index={i} />
       ))}
     </div>
     <p class="mt-6 text-ink-2" data-empty hidden>
@@ -54,7 +58,12 @@ const tags = [...new Set(projects.flatMap((p) => p.data.tags))];
 </BaseLayout>
 
 <style>
+  .filter-row {
+    scrollbar-width: thin;
+  }
   .filter-btn {
+    flex: none;
+    white-space: nowrap;
     min-height: 44px;
     padding: 0 14px;
     border-radius: 999px;
@@ -93,7 +102,8 @@ const tags = [...new Set(projects.flatMap((p) => p.data.tags))];
         cards.forEach((card) => {
           const match = !tag || (card.dataset.tags ?? '').split('|').includes(tag);
           card.hidden = !match;
-          if (match) shown++;
+          // Keep the image sides alternating among the projects still shown.
+          if (match) card.classList.toggle('is-flipped', shown++ % 2 === 1);
         });
         if (empty) empty.hidden = shown > 0;
         if (status)

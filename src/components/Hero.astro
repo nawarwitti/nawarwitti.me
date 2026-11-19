@@ -43,8 +43,8 @@ const words = profile.pitch.split(/\s+/);
         <a href={localePath(locale, '/projects/')} class="btn-primary">
           {ui.home.buttons.projects}
         </a>
-        <a href={profile.cv} download class="btn-outline-dark" data-goatcounter-click="cv-download">
-          {ui.home.buttons.cv}
+        <a href={localePath(locale, '/about/')} class="btn-outline-dark">
+          {ui.home.buttons.about}
         </a>
         <a
           href={profile.linkedin}

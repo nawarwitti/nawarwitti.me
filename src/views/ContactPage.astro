@@ -23,13 +23,6 @@ const rows = [
     href: profile.linkedin,
     click: 'linkedin',
   },
-  {
-    label: ui.contact.cvLabel,
-    value: 'cv.pdf',
-    href: profile.cv,
-    download: true,
-    click: 'cv-download',
-  },
   { label: ui.contact.locationLabel, value: profile.location },
 ];
 ---
@@ -47,7 +40,6 @@ const rows = [
                 href={r.href}
                 data-goatcounter-click={r.click}
                 class="link-light"
-                download={r.download ? '' : undefined}
                 rel={r.href.startsWith('http') ? 'me noopener' : undefined}
                 target={r.href.startsWith('http') ? '_blank' : undefined}
               >

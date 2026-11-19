@@ -50,7 +50,7 @@ Every content file exists three times: `en`, `tr` and `ar`.
 | Skills and languages                                     | `src/content/skills/en.json`     | `skills/tr.json`, `skills/ar.json` |
 | Projects (one file per project)                          | `src/content/projects/en/*.md`   | `projects/tr/*.md`, `projects/ar/*.md` |
 | Menu words, buttons, headings, page titles and descriptions (SEO) | `src/content/ui/en.json` | `ui/tr.json`, `ui/ar.json` |
-| The CV that visitors download (same file for both)       | `public/cv.pdf`                  | `public/cv.pdf`                  |
+| The CV as a PDF (not linked from any page)               | `public/cv.pdf`                  | `public/cv.pdf`                  |
 | Images (same files for both)                             | `public/` (see section 5)        | `public/`                        |
 
 Rules when editing `.json` files:
@@ -143,16 +143,17 @@ The Home page shows the `featured: true` project big, and the next 4 projects (b
 
 ## 5. Replace the CV and add images
 
-### CV
+### CV and the "About me" page
 
-To update the CV later:
+The site has no "Download CV" button any more. The **About me** page (`/about/`) shows the CV
+as a web page instead: profile, experience timeline, education, key project, languages, skills
+and certifications. It is built from the content files, so to change it, edit
+`src/content/profile/*.json`, `src/content/experience/*.json` and `src/content/skills/*.json`
+(the language bars use `levels` in the skills files: 5 = native, 4 = full professional,
+3 = professional working). The page layout is `src/views/AboutPage.astro`.
 
-1. In FlowCV, **remove your phone number** (the CV is public on the website).
-2. Click **Download** to get your CV as a PDF.
-3. Rename the file to exactly `cv.pdf`.
-4. Put it in the `public/` folder and replace the old one.
-
-All "Download CV" buttons (English and Turkish) use this file automatically.
+`public/cv.pdf` is still in the project but no page links to it. Delete it if you don't want
+it online at `nawarwitti.me/cv.pdf`.
 
 ### Your photo (About page)
 
@@ -308,6 +309,7 @@ GitHub rebuilds and publishes the site automatically in about 1–2 minutes (wat
   - **Circuit flashlight:** on dark sections the circuit board lights up red around the mouse and drifts slightly (parallax).
   - **Magnetic buttons:** the main buttons are pulled a little towards the mouse.
   - Mouse effects run only on computers with a mouse, never on phones.
+  - **Projects:** the Projects page shows each project as a numbered row (image and text, sides alternating); the home page shows a bento grid (one large card, two small, one wide).
   - **Page transitions:** the new page wipes in behind a glowing red edge (Chrome, Edge and Safari; other browsers just open the page).
 - All animation styles are at the end of `src/styles/global.css`. Visitors who turn on "reduce motion" in their phone or computer settings see the site without animation.
 
@@ -322,7 +324,7 @@ The site is ready for **GoatCounter**: free for personal sites, no cookies and n
 3. Run `npm run build`, then `git add .`, `git commit -m "Turn on statistics"`, `git push`.
 4. See your visitors at `https://nawarwitti.goatcounter.com`: pages, languages, countries, where visitors came from (LinkedIn, Google…).
 
-Clicks on **Download CV**, **LinkedIn** and **email** are counted too: they show up as `cv-download`, `linkedin` and `email` in the dashboard.
+Clicks on **LinkedIn** and **email** are counted too: they show up as `linkedin` and `email` in the dashboard.
 Leave the code empty (`''`) to turn statistics off.
 
 ---

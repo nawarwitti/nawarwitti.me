@@ -5,9 +5,8 @@
     "label": "Main",
     "projects": "Projects",
     "experience": "Experience",
-    "about": "About",
+    "about": "About me",
     "contact": "Contact",
-    "cv": "Download CV",
     "languageLabel": "Language"
   },
   "footer": {
@@ -20,8 +19,8 @@
     "eyebrow": "Electrical & Electronics Engineer — Medical Devices — Technical Sales",
     "buttons": {
       "projects": "View projects",
-      "cv": "Download CV",
-      "linkedin": "LinkedIn"
+      "linkedin": "LinkedIn",
+      "about": "About me"
     },
     "featuredLabel": "Featured project",
     "signalChainLabel": "Signal chain",
@@ -41,8 +40,7 @@
     "pageEyebrow": "Contact",
     "emailLabel": "Email",
     "linkedinLabel": "LinkedIn",
-    "locationLabel": "Location",
-    "cvLabel": "CV"
+    "locationLabel": "Location"
   },
   "projects": {
     "metaTitle": "Projects — Nawar Witti",
@@ -80,13 +78,20 @@
     "relatedProjects": "Related projects"
   },
   "about": {
-    "metaTitle": "About — Nawar Witti",
+    "metaTitle": "About me — Nawar Witti",
     "metaDescription": "About Nawar Witti: electrical & electronics engineering student and partner in a medical devices trading company since 2017.",
-    "eyebrow": "About",
+    "eyebrow": "About me",
     "heading": "An engineer who also knows the market",
     "skillsHeading": "Skills",
     "educationHeading": "Education",
-    "certificationsHeading": "Certifications"
+    "certificationsHeading": "Certifications",
+    "profileHeading": "Profile",
+    "experienceHeading": "Experience",
+    "contactHeading": "Contact",
+    "languagesHeading": "Languages",
+    "keyProjectHeading": "Key project",
+    "coreHeading": "Core competencies",
+    "levelOf5": "Level {n} of 5"
   },
   "notFound": {
     "metaTitle": "Page not found — Nawar Witti",
