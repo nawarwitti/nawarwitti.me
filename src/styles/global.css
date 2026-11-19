@@ -609,3 +609,8 @@ html[dir='rtl'] .section-link:hover .section-link-arrow {
     clip-path: inset(0 0 0 0 round 16px);
   }
 }
+
+/* The main region takes focus (skip link, back to top) without drawing a ring around the page */
+main:focus {
+  outline: none;
+}

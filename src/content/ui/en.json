@@ -7,11 +7,21 @@
     "experience": "Experience",
     "about": "About me",
     "contact": "Contact",
-    "languageLabel": "Language"
+    "languageLabel": "Language",
+    "home": "Home",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "themeToDark": "Switch to dark mode",
+    "themeToLight": "Switch to light mode"
   },
   "footer": {
     "copyright": "© {year} Nawar Witti",
-    "domain": "nawarwitti.me"
+    "domain": "nawarwitti.me",
+    "pagesHeading": "Pages",
+    "contactHeading": "Get in touch",
+    "languagesHeading": "Language",
+    "backToTop": "Back to top",
+    "basedIn": "Based in"
   },
   "home": {
     "metaTitle": "Nawar Witti — Electrical & Electronics Engineer · Medical Devices",

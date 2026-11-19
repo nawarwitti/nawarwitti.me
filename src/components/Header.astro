@@ -1,13 +1,19 @@
 ---
+// Site header. Sticky everywhere; shrinks and turns glassy once the page scrolls.
+// Wide screens: links, About pill, language switch and theme toggle in one row.
+// Phones: logo + theme toggle + menu button that opens a full-screen menu.
+// Without JavaScript the phone menu is simply shown under the bar.
 import PulseLine from './PulseLine.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import { LOCALES, localePath, switchLocale, type Locale, type Ui } from '../lib/content';
 
 interface Props {
   ui: Ui;
   locale: Locale;
   name: string;
+  email: string;
 }
-const { ui, locale, name } = Astro.props;
+const { ui, locale, name, email } = Astro.props;
 const path = Astro.url.pathname;
 
 const links = [
@@ -18,36 +24,33 @@ const links = [
 const isActive = (href: string) => path.startsWith(href);
 const aboutHref = localePath(locale, '/about/');
 const aboutActive = isActive(aboutHref);
+const mobileLinks = [
+  { href: localePath(locale, '/'), label: ui.nav.home, active: path === localePath(locale, '/') },
+  ...links.map((l) => ({ ...l, active: isActive(l.href) })),
+  { href: aboutHref, label: ui.nav.about, active: aboutActive },
+];
 ---
 
-<header class="vt-header on-dark top-0 z-40 border-b border-carbon-line bg-carbon md:sticky md:bg-carbon/85 md:backdrop-blur-md">
-  <div class="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
+<header class="site-header vt-header on-dark sticky top-0 z-40 text-on-dark" data-header>
+  <div class="header-bar container-page flex items-center justify-between gap-6">
     <a
       href={localePath(locale, '/')}
-      class="flex min-h-11 items-center gap-2.5 font-serif text-[22px] text-on-dark no-underline"
+      class="logo flex min-h-11 items-center gap-2.5 font-serif text-[22px] text-on-dark no-underline"
     >
       <PulseLine variant="logo" sweep />
       {name}
     </a>
-    <nav aria-label={ui.nav.label}>
-      <ul class="flex flex-wrap items-center gap-x-6 gap-y-1 text-[15px]">
+
+    <nav aria-label={ui.nav.label} class="hidden md:block">
+      <ul class="flex items-center gap-x-1 text-[15px]">
         {links.map((l) => (
           <li>
-            <a
-              href={l.href}
-              aria-current={isActive(l.href) ? 'page' : undefined}
-              class:list={[
-                'inline-flex min-h-11 items-center no-underline hover:text-on-dark',
-                isActive(l.href)
-                  ? 'text-on-dark underline decoration-pulse decoration-2 underline-offset-8'
-                  : 'text-on-dark-2',
-              ]}
-            >
+            <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined} class="nav-link">
               {l.label}
             </a>
           </li>
         ))}
-        <li>
+        <li class="ms-3">
           <a
             href={aboutHref}
             aria-current={aboutActive ? 'page' : undefined}
@@ -70,11 +73,8 @@ const aboutActive = isActive(aboutHref);
             {ui.nav.about}
           </a>
         </li>
-        <li>
-          <ul
-            class="flex items-center gap-1 font-mono text-[13px]"
-            aria-label={ui.nav.languageLabel}
-          >
+        <li class="ms-3">
+          <ul class="lang-switch" aria-label={ui.nav.languageLabel}>
             {LOCALES.map((l) => (
               <li>
                 <a
@@ -82,12 +82,6 @@ const aboutActive = isActive(aboutHref);
                   hreflang={l}
                   lang={l}
                   aria-current={l === locale ? 'true' : undefined}
-                  class:list={[
-                    'inline-flex min-h-11 min-w-11 items-center justify-center rounded-[6px] no-underline',
-                    l === locale
-                      ? 'bg-carbon-line text-on-dark'
-                      : 'text-on-dark-3 hover:text-on-dark',
-                  ]}
                 >
                   {ui.langNames[l]}
                 </a>
@@ -95,7 +89,289 @@ const aboutActive = isActive(aboutHref);
             ))}
           </ul>
         </li>
+        <li class="ms-1">
+          <ThemeToggle ui={ui} />
+        </li>
       </ul>
+    </nav>
+
+    <div class="flex items-center gap-1 md:hidden">
+      <ThemeToggle ui={ui} />
+      <button
+        type="button"
+        class="menu-btn"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-label-open={ui.nav.menu}
+        data-label-close={ui.nav.closeMenu}
+        aria-label={ui.nav.menu}
+      >
+        <span class="menu-bars" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu md:hidden">
+    <nav aria-label={ui.nav.label} class="container-page flex h-full flex-col pt-6 pb-8">
+      <ol class="flex flex-col">
+        {mobileLinks.map((l, i) => (
+          <li class="m-item" style={`--i:${i}`}>
+            <a href={l.href} aria-current={l.active ? 'page' : undefined} class="m-link">
+              <span class="font-mono text-[12px] text-pulse-text-dark">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span>{l.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <div class="m-item mt-auto pt-8" style={`--i:${mobileLinks.length}`}>
+        <ul class="lang-switch w-fit" aria-label={ui.nav.languageLabel}>
+          {LOCALES.map((l) => (
+            <li>
+              <a
+                href={switchLocale(path, l)}
+                hreflang={l}
+                lang={l}
+                aria-current={l === locale ? 'true' : undefined}
+              >
+                {ui.langNames[l]}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a
+          href={`mailto:${email}`}
+          class="mt-5 inline-flex min-h-11 items-center font-mono text-[14px] text-on-dark-2 hover:text-on-dark"
+        >
+          {email}
+        </a>
+      </div>
     </nav>
   </div>
 </header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  if (header) {
+    // Compact, glassy bar once the page has scrolled.
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // Phone menu
+    const btn = header.querySelector<HTMLButtonElement>('.menu-btn');
+    const setOpen = (open: boolean) => {
+      if (!btn) return;
+      header.toggleAttribute('data-open', open);
+      document.documentElement.classList.toggle('menu-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', (open ? btn.dataset.labelClose : btn.dataset.labelOpen) ?? '');
+    };
+    btn?.addEventListener('click', () => setOpen(!header.hasAttribute('data-open')));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && header.hasAttribute('data-open')) {
+        setOpen(false);
+        btn?.focus();
+      }
+    });
+    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+      if (e.matches) setOpen(false);
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    background: rgb(17 17 17 / 0.92);
+    border-bottom: 1px solid var(--color-carbon-line);
+    transition:
+      background-color 0.3s,
+      box-shadow 0.3s;
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .site-header {
+      background: rgb(17 17 17 / 0.8);
+      backdrop-filter: blur(14px) saturate(1.4);
+    }
+  }
+  .header-bar {
+    padding-block: 14px;
+    transition: padding 0.3s;
+  }
+  .site-header.is-scrolled {
+    box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.7);
+  }
+  .site-header.is-scrolled .header-bar {
+    padding-block: 6px;
+  }
+
+  /* Links with an underline that slides in */
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 12px;
+    color: var(--color-on-dark-2);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 12px;
+    bottom: 8px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-pulse);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  :global([dir='rtl']) .nav-link::after {
+    transform-origin: left;
+  }
+  .nav-link:hover {
+    color: var(--color-on-dark);
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  :global([dir='rtl']) .nav-link:hover::after,
+  :global([dir='rtl']) .nav-link[aria-current]::after {
+    transform-origin: right;
+  }
+  .nav-link[aria-current] {
+    color: var(--color-on-dark);
+  }
+
+  /* Language switch: a small segmented control */
+  .lang-switch {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--color-carbon-line);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .lang-switch a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 36px;
+    border-radius: 999px;
+    color: var(--color-on-dark-3);
+    text-decoration: none;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+  .lang-switch a:hover {
+    color: var(--color-on-dark);
+  }
+  .lang-switch a[aria-current] {
+    background: var(--color-on-dark);
+    color: var(--color-carbon);
+  }
+
+  /* Menu button: two bars that turn into an X */
+  .menu-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid var(--color-carbon-line);
+    color: var(--color-on-dark);
+    cursor: pointer;
+  }
+  .menu-bars {
+    position: relative;
+    width: 18px;
+    height: 10px;
+  }
+  .menu-bars span {
+    position: absolute;
+    inset-inline: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition:
+      transform 0.3s,
+      top 0.3s;
+  }
+  .menu-bars span:first-child {
+    top: 0;
+  }
+  .menu-bars span:last-child {
+    top: 8px;
+  }
+  [data-open] .menu-bars span:first-child {
+    top: 4px;
+    transform: rotate(45deg);
+  }
+  [data-open] .menu-bars span:last-child {
+    top: 4px;
+    transform: rotate(-45deg);
+  }
+
+  /* Phone menu */
+  .mobile-menu {
+    display: none;
+  }
+  :global(html:not(.js)) .mobile-menu {
+    display: block;
+  }
+  :global(html:not(.js)) .menu-btn {
+    display: none;
+  }
+  [data-open] .mobile-menu {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    display: block;
+    height: calc(100dvh - 100%);
+    overflow-y: auto;
+    background: var(--color-carbon);
+    border-top: 1px solid var(--color-carbon-line);
+  }
+  .m-link {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--color-carbon-line);
+    font-family: var(--font-serif);
+    font-size: 30px;
+    line-height: 1.2;
+    color: var(--color-on-dark);
+    text-decoration: none;
+  }
+  .m-link[aria-current] {
+    color: var(--color-pulse-text-dark);
+  }
+  :global(html.menu-open) {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-open] .m-item {
+      animation: m-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-delay: calc(var(--i) * 55ms + 40ms);
+    }
+  }
+  @keyframes m-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+</style>

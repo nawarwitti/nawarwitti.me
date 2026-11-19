@@ -7,7 +7,12 @@
     "experience": "Deneyim",
     "about": "Hakkımda",
     "contact": "İletişim",
-    "languageLabel": "Dil"
+    "languageLabel": "Dil",
+    "home": "Ana sayfa",
+    "menu": "Menü",
+    "closeMenu": "Menüyü kapat",
+    "themeToDark": "Koyu temaya geç",
+    "themeToLight": "Açık temaya geç"
   },
   "langNames": {
     "en": "EN",
@@ -22,7 +27,12 @@
   "personJobTitle": "Elektrik-Elektronik Mühendisi",
   "footer": {
     "copyright": "© {year} Nawar Witti",
-    "domain": "nawarwitti.me"
+    "domain": "nawarwitti.me",
+    "pagesHeading": "Sayfalar",
+    "contactHeading": "İletişime geç",
+    "languagesHeading": "Dil",
+    "backToTop": "Başa dön",
+    "basedIn": "Konum"
   },
   "home": {
     "metaTitle": "Nawar Witti — Elektrik-Elektronik Mühendisi · Tıbbi Cihazlar",

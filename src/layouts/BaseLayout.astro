@@ -127,9 +127,20 @@ const person = {
     <!-- Marks JS as available before paint, so scroll-reveal hides only when it can show again -->
     <script is:inline>
       document.documentElement.classList.add('js');
+      // Theme before paint: the visitor's saved choice, else the device setting.
+      (function () {
+        var t = null;
+        try {
+          t = localStorage.getItem('theme');
+        } catch (e) {}
+        if (t !== 'dark' && t !== 'light') {
+          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = t;
+      })();
     </script>
   </head>
-  <body class="flex min-h-screen flex-col">
+  <body id="top" class="flex min-h-screen flex-col">
     <a
       href="#main"
       class="sr-only z-50 rounded-[6px] bg-pulse px-4 py-3 text-white focus:not-sr-only focus:fixed focus:top-3 focus:start-3"
@@ -137,12 +148,12 @@ const person = {
       {ui.skipLink}
     </a>
     <ReadingProgress />
-    <Header ui={ui} locale={locale} name={profile.name} />
-    <main id="main" class="relative flex-1">
+    <Header ui={ui} locale={locale} name={profile.name} email={profile.email} />
+    <main id="main" class="relative flex-1" tabindex="-1">
       <CircuitTrace />
       <slot />
     </main>
-    <Footer ui={ui} />
+    <Footer ui={ui} locale={locale} profile={profile} />
 
     <script>
       // Scroll reveal: [data-reveal] elements fade up when they enter the screen.

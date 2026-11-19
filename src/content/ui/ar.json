@@ -7,7 +7,12 @@
     "experience": "الخبرات",
     "about": "عنّي",
     "contact": "تواصل",
-    "languageLabel": "اللغة"
+    "languageLabel": "اللغة",
+    "home": "الرئيسية",
+    "menu": "القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "themeToDark": "التبديل إلى الوضع الليلي",
+    "themeToLight": "التبديل إلى الوضع النهاري"
   },
   "langNames": {
     "en": "EN",
@@ -22,7 +27,12 @@
   "personJobTitle": "مهندس كهرباء وإلكترونيات",
   "footer": {
     "copyright": "© {year} نوار وتي",
-    "domain": "nawarwitti.me"
+    "domain": "nawarwitti.me",
+    "pagesHeading": "الصفحات",
+    "contactHeading": "تواصل معي",
+    "languagesHeading": "اللغة",
+    "backToTop": "العودة للأعلى",
+    "basedIn": "المكان"
   },
   "home": {
     "metaTitle": "نوار وتي — مهندس كهرباء وإلكترونيات · الأجهزة الطبية",

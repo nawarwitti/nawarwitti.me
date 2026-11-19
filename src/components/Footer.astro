@@ -1,16 +1,245 @@
 ---
-import type { Ui } from '../lib/content';
+// Site footer: a short pitch, page links, contact links and language switch,
+// a big outlined name across the bottom, and a back-to-top button.
+import PulseLine from './PulseLine.astro';
+import {
+  LOCALES,
+  localePath,
+  switchLocale,
+  type Locale,
+  type Profile,
+  type Ui,
+} from '../lib/content';
 
 interface Props {
   ui: Ui;
+  locale: Locale;
+  profile: Profile;
 }
-const { ui } = Astro.props;
+const { ui, locale, profile } = Astro.props;
 const year = new Date().getFullYear();
+const path = Astro.url.pathname;
+
+const pages = [
+  { href: localePath(locale, '/'), label: ui.nav.home },
+  { href: localePath(locale, '/projects/'), label: ui.nav.projects },
+  { href: localePath(locale, '/experience/'), label: ui.nav.experience },
+  { href: localePath(locale, '/about/'), label: ui.nav.about },
+  { href: localePath(locale, '/contact/'), label: ui.nav.contact },
+];
 ---
 
-<footer class="on-dark bg-carbon text-on-dark-3">
-  <div class="container-page flex flex-wrap justify-between gap-3 border-t border-carbon-line py-6 text-sm">
+<footer class="site-footer on-dark relative isolate overflow-hidden bg-carbon text-on-dark-2">
+  <PulseLine variant="title" sweep class="opacity-60" />
+  <div class="container-page relative grid gap-12 pt-14 pb-10 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
+    <div class="max-w-[420px]">
+      <a
+        href={localePath(locale, '/')}
+        class="flex w-fit items-center gap-2.5 font-serif text-[24px] text-on-dark no-underline"
+      >
+        <PulseLine variant="logo" />
+        {profile.name}
+      </a>
+      <p class="mt-4 text-[15px] leading-relaxed">{profile.pitch}</p>
+      <p class="mt-4 flex items-center gap-2 font-mono text-[12px] text-on-dark-3">
+        <span class="live-dot" aria-hidden="true"></span>
+        {ui.footer.basedIn}: {profile.location}
+      </p>
+    </div>
+
+    <nav aria-label={ui.footer.pagesHeading}>
+      <h2 class="f-heading">{ui.footer.pagesHeading}</h2>
+      <ul class="flex flex-col">
+        {pages.map((p) => (
+          <li>
+            <a href={p.href} class="f-link">
+              {p.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="f-heading">{ui.footer.contactHeading}</h2>
+      <ul class="flex flex-col">
+        <li>
+          <a href={`mailto:${profile.email}`} class="f-link break-all">
+            {profile.email}
+          </a>
+        </li>
+        <li>
+          <a href={profile.linkedin} class="f-link" rel="me noopener" target="_blank">
+            {ui.contact.linkedin} ↗
+          </a>
+        </li>
+      </ul>
+      <h2 class="f-heading mt-8">{ui.footer.languagesHeading}</h2>
+      <ul class="flex gap-2 font-mono text-[12px]">
+        {LOCALES.map((l) => (
+          <li>
+            <a
+              href={switchLocale(path, l)}
+              hreflang={l}
+              lang={l}
+              aria-current={l === locale ? 'true' : undefined}
+              class="f-lang"
+            >
+              {ui.langNames[l]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div class="container-page relative" aria-hidden="true">
+    <p class="giant-name">{profile.name}</p>
+  </div>
+
+  <div class="container-page relative flex flex-wrap items-center justify-between gap-4 border-t border-carbon-line py-5 text-sm text-on-dark-3">
     <span>{ui.footer.copyright.replace('{year}', String(year))}</span>
     <span class="font-mono">{ui.footer.domain}</span>
+    <a href="#top" class="to-top" data-to-top>
+      {ui.footer.backToTop}
+      <span class="to-top-arrow" aria-hidden="true">
+        ↑
+      </span>
+    </a>
   </div>
 </footer>
+
+<script>
+  document.querySelector('[data-to-top]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+    document.querySelector<HTMLElement>('#main')?.focus({ preventScroll: true });
+  });
+</script>
+
+<style>
+  .f-heading {
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--color-pulse-text-dark);
+  }
+  .f-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    color: var(--color-on-dark-2);
+    text-decoration: none;
+    transition:
+      color 0.2s,
+      translate 0.25s;
+  }
+  .f-link:hover {
+    color: var(--color-on-dark);
+    translate: 4px 0;
+  }
+  :global([dir='rtl']) .f-link:hover {
+    translate: -4px 0;
+  }
+  .f-lang {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--color-carbon-line);
+    color: var(--color-on-dark-3);
+    text-decoration: none;
+    transition:
+      border-color 0.2s,
+      color 0.2s;
+  }
+  .f-lang:hover,
+  .f-lang[aria-current] {
+    border-color: var(--color-pulse);
+    color: var(--color-on-dark);
+  }
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-pulse-text-dark);
+    box-shadow: 0 0 8px rgb(240 69 90 / 0.8);
+  }
+
+  /* Big outlined name, cut off at the bottom like a watermark */
+  .giant-name {
+    margin-bottom: -0.32em;
+    font-family: var(--font-serif);
+    font-size: clamp(56px, 13vw, 190px);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px #34342f;
+    user-select: none;
+    background: linear-gradient(90deg, transparent, rgb(215 38 61 / 0.35), transparent) no-repeat;
+    background-size: 30% 100%;
+    background-position: -40% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  :global(html[lang='ar']) .giant-name {
+    -webkit-text-stroke: 0;
+    color: #1d1d1b;
+  }
+
+  .to-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--color-on-dark-2);
+    text-decoration: none;
+  }
+  .to-top:hover {
+    color: var(--color-on-dark);
+  }
+  .to-top-arrow {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--color-carbon-line);
+    transition:
+      border-color 0.2s,
+      transform 0.25s;
+  }
+  .to-top:hover .to-top-arrow {
+    border-color: var(--color-pulse);
+    transform: translateY(-3px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .giant-name {
+      animation: name-shine 7s ease-in-out infinite;
+    }
+    .live-dot {
+      animation: live 2s ease-in-out infinite;
+    }
+  }
+  @keyframes name-shine {
+    0%,
+    30% {
+      background-position: -40% 0;
+    }
+    70%,
+    100% {
+      background-position: 140% 0;
+    }
+  }
+  @keyframes live {
+    50% {
+      opacity: 0.35;
+    }
+  }
+</style>
