@@ -1,0 +1,40 @@
+---
+// Home page section heading: a numbered index ("01"), a label, a big title and an optional link.
+// The line after the number draws itself when the heading scrolls into view.
+interface Props {
+  index: string;
+  label?: string;
+  title: string;
+  link?: { href: string; label: string };
+  tone?: 'light' | 'dark';
+  id?: string;
+}
+const { index, label, title, link, tone = 'light', id } = Astro.props;
+const dark = tone === 'dark';
+---
+
+<div class="mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-4" data-reveal>
+  <div class="min-w-0">
+    <p
+      class:list={[
+        'section-index flex items-center gap-3 font-mono text-[13px]',
+        dark ? 'text-pulse-text-dark' : 'text-pulse-text-light',
+      ]}
+    >
+      <span>{index}</span>
+      <span class="section-index-line" aria-hidden="true"></span>
+      {label && <span class={dark ? 'text-on-dark-3' : 'text-ink-3'}>{label}</span>}
+    </p>
+    <h2 id={id} class="mt-3 text-[34px] leading-[1.08] sm:text-[46px]">
+      {title}
+    </h2>
+  </div>
+  {link && (
+    <a href={link.href} class:list={['section-link', dark ? 'text-on-dark' : 'text-ink']}>
+      {link.label.replace(/\s*[→←]\s*$/, '')}
+      <span class="section-link-arrow" aria-hidden="true">
+        →
+      </span>
+    </a>
+  )}
+</div>

@@ -1,6 +1,9 @@
 ---
-import Tag from './Tag.astro';
+// Home page showcase for the featured project: a dark panel with the cover image in a
+// "scope" frame, the key results, and the signal chain as a flow a pulse runs through.
+import Placeholder from './Placeholder.astro';
 import StatusBadge from './StatusBadge.astro';
+import CircuitBackdrop from './CircuitBackdrop.astro';
 import { projectUrl, type Locale, type Project, type Ui } from '../lib/content';
 
 interface Props {
@@ -11,53 +14,275 @@ interface Props {
 const { ui, locale, project } = Astro.props;
 const p = project.data;
 const stats = p.results.slice(0, 3);
+const href = projectUrl(locale, project.slug);
 ---
 
-<div data-reveal>
-  <p class="eyebrow mb-3 text-pulse-text-light">{ui.home.featuredLabel}</p>
-  <article
-    data-glow
-    class="relative flex flex-wrap items-start gap-12 rounded-[12px] border border-card-border bg-card p-6 transition-shadow duration-300 hover:shadow-[0_24px_50px_-28px_rgb(17_17_17_/_0.45)] sm:p-10"
-  >
-    <div class="min-w-0 flex-[999_1_460px]">
-      <div class="mb-4 flex flex-wrap gap-2">
+<article
+  class="featured on-dark relative isolate overflow-hidden rounded-[24px] bg-carbon text-on-dark"
+  data-reveal="zoom"
+>
+  <CircuitBackdrop variant="band" />
+  <div class="relative grid gap-10 p-6 sm:p-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14 lg:p-14">
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
         <StatusBadge status={p.status} label={ui.projects.status[p.status]} />
-        {p.tags.map((t) => (
-          <Tag>{t}</Tag>
+        {p.contextTags.map((t) => (
+          <span class="rounded-full border border-outline-dark px-3 py-1 font-mono text-[12px] text-on-dark-2">
+            {t}
+          </span>
         ))}
       </div>
-      <h2 class="text-[30px] leading-[1.15] sm:text-[38px]">{p.title}</h2>
-      <p class="mt-4 text-[17px] leading-[1.65] text-ink-2">
-        {p.summary} {p.context}.
-      </p>
-      <ul class="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3" data-stagger>
-        {stats.map((s) => (
-          <li class="rounded-[8px] bg-paper p-4">
-            <p class="font-serif text-[26px] leading-tight lg:text-[30px]">{s.value}</p>
-            <p class="mt-1 text-[13px] text-ink-3">{s.label}</p>
-          </li>
-        ))}
-      </ul>
-      <a href={projectUrl(locale, project.slug)} class="link-light mt-7 inline-block text-base">
+      <h3 class="mt-5 text-[32px] leading-[1.1] sm:text-[44px]">{p.title}</h3>
+      <p class="mt-5 max-w-[560px] text-[17px] leading-[1.7] text-on-dark-2">{p.summary}</p>
+
+      {stats.length > 0 && (
+        <dl class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3" data-stagger>
+          {stats.map((s) => (
+            <div class="stat flex flex-col-reverse justify-end rounded-[12px] border border-carbon-line bg-white/[0.03] p-4">
+              <dt class="mt-1.5 text-[13px] leading-snug text-on-dark-3">{s.label}</dt>
+              <dd class="font-serif text-[26px] leading-tight text-white">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <a href={href} class="btn-primary mt-8">
         {ui.home.caseStudyLink}
       </a>
     </div>
-    <div class="flex min-w-0 flex-[1_1_340px] flex-col gap-2.5">
-      <p class="mb-1 font-mono text-[13px] text-ink-3">{ui.home.signalChainLabel}</p>
-      <ol class="flex flex-col gap-2.5">
+
+    <!-- Cover in a scope-like frame -->
+    <a
+      href={href}
+      class="scope group block self-center"
+      tabindex="-1"
+      aria-hidden="true"
+      data-reveal="clip"
+    >
+      <div class="scope-screen relative overflow-hidden rounded-[16px] border border-carbon-line">
+        <Placeholder
+          label={p.cover.label}
+          src={p.cover.src}
+          alt=""
+          fit={p.cover.fit}
+          width={560}
+          height={380}
+          class="relative aspect-[3/2] h-auto w-full border-0 bg-transparent transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
+        />
+        <span class="scope-scan" aria-hidden="true"></span>
+      </div>
+      <div class="mt-3 flex items-center justify-between font-mono text-[11px] text-on-dark-3">
+        <span class="flex items-center gap-2">
+          <span class="rec-dot"></span>
+          {p.cover.label}
+        </span>
+        <span>{p.tools.slice(0, 3).join(' · ')}</span>
+      </div>
+    </a>
+  </div>
+
+  {p.chain.length > 0 && (
+    <div class="relative border-t border-carbon-line bg-black/30 px-6 py-8 sm:px-10 lg:px-14">
+      <p class="mb-5 font-mono text-[13px] text-pulse-text-dark">{ui.home.signalChainLabel}</p>
+      <ol class="flow" style={`--n:${p.chain.length}`}>
+        <span class="flow-line" aria-hidden="true">
+          <span class="flow-pulse"></span>
+        </span>
         {p.chain.map((c, i) => (
           <li
-            class:list={[
-              'chain-step rounded-[6px] px-3.5 py-3 text-[15px]',
-              i === p.chain.length - 1 ? 'border-[1.5px] border-pulse' : 'border border-[#D9D5CC]',
-            ]}
+            class:list={['flow-step chain-step', { 'is-last': i === p.chain.length - 1 }]}
             style={`--i:${i}`}
           >
-            {c.name} <span class="text-ink-3">— {c.role}</span>
+            <span class="flow-num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="block text-[15px] font-semibold text-on-dark">{c.name}</span>
+            <span class="mt-1 block text-[13px] leading-snug text-on-dark-3">{c.role}</span>
           </li>
         ))}
       </ol>
-      {p.chainNote && <p class="mt-1 font-mono text-xs text-ink-3">{p.chainNote}</p>}
+      {p.chainNote && <p class="mt-5 font-mono text-xs text-on-dark-3">{p.chainNote}</p>}
     </div>
-  </article>
-</div>
+  )}
+</article>
+
+<style>
+  .scope-screen {
+    background:
+      linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 24px 24px,
+      #0b0b0b;
+    box-shadow:
+      0 0 0 6px rgb(255 255 255 / 0.03),
+      0 30px 60px -30px rgb(215 38 61 / 0.45);
+  }
+  .rec-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-pulse-text-dark);
+  }
+  .scope-scan {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgb(255 138 152 / 0.18) 48%,
+      rgb(255 138 152 / 0.35) 50%,
+      transparent 52%
+    );
+    background-size: 100% 220%;
+    opacity: 0;
+  }
+
+  /* Signal chain as a flow: horizontal on wide screens, vertical on phones */
+  .flow {
+    position: relative;
+    display: grid;
+    gap: 12px;
+    padding-inline-start: 26px;
+  }
+  .flow-line {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    inset-inline-start: 6px;
+    width: 2px;
+    background: var(--color-carbon-line);
+    overflow: hidden;
+  }
+  .flow-pulse {
+    position: absolute;
+    left: -2px;
+    width: 6px;
+    height: 60px;
+    top: -60px;
+    border-radius: 3px;
+    background: linear-gradient(to bottom, transparent, #ff8a98);
+    box-shadow: 0 0 12px 2px rgb(240 69 90 / 0.8);
+    opacity: 0;
+  }
+  .flow-step {
+    position: relative;
+    border-radius: 10px;
+    border: 1px solid var(--color-carbon-line);
+    background: var(--color-carbon);
+    padding: 12px 14px;
+  }
+  .flow-step.is-last {
+    border-color: var(--color-pulse);
+  }
+  .flow-step::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    inset-inline-start: -25px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--color-pulse);
+    background: var(--color-carbon);
+  }
+  .flow-num {
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-pulse-text-dark);
+  }
+  @media (min-width: 1024px) {
+    .flow {
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+      padding-inline-start: 0;
+      padding-top: 26px;
+    }
+    .flow-line {
+      top: 6px;
+      bottom: auto;
+      inset-inline: 0;
+      width: auto;
+      height: 2px;
+    }
+    .flow-pulse {
+      top: -2px;
+      left: -80px;
+      width: 80px;
+      height: 6px;
+      background: linear-gradient(to right, transparent, #ff8a98);
+    }
+    :global([dir='rtl']) .flow-pulse {
+      transform: scaleX(-1);
+    }
+    .flow-step::before {
+      top: -25px;
+      inset-inline-start: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .scope-scan {
+      opacity: 1;
+      animation: scope-scan 3.6s linear infinite;
+    }
+    .rec-dot {
+      animation: rec-blink 1.4s steps(2, jump-none) infinite;
+    }
+    .flow-pulse {
+      opacity: 1;
+      animation: flow-down calc(var(--n) * 0.7s) linear infinite;
+    }
+    .stat {
+      transition:
+        border-color 0.3s,
+        transform 0.3s;
+    }
+    .stat:hover {
+      border-color: var(--color-pulse);
+      transform: translateY(-3px);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    .flow-pulse {
+      animation-name: flow-across;
+    }
+    :global([dir='rtl']) .flow-pulse {
+      animation-name: flow-across-rtl;
+    }
+  }
+  @keyframes scope-scan {
+    from {
+      background-position: 0 100%;
+    }
+    to {
+      background-position: 0 -100%;
+    }
+  }
+  @keyframes rec-blink {
+    50% {
+      opacity: 0.2;
+    }
+  }
+  @keyframes flow-down {
+    from {
+      top: -60px;
+    }
+    to {
+      top: 100%;
+    }
+  }
+  @keyframes flow-across {
+    from {
+      left: -80px;
+    }
+    to {
+      left: 100%;
+    }
+  }
+  @keyframes flow-across-rtl {
+    from {
+      left: 100%;
+    }
+    to {
+      left: -80px;
+    }
+  }
+</style>

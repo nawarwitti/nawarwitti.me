@@ -309,6 +309,7 @@ GitHub rebuilds and publishes the site automatically in about 1–2 minutes (wat
   - **Circuit flashlight:** on dark sections the circuit board lights up red around the mouse and drifts slightly (parallax).
   - **Magnetic buttons:** the main buttons are pulled a little towards the mouse.
   - Mouse effects run only on computers with a mouse, never on phones.
+  - **Home page sections:** numbered headings (01–04) with a line that draws in. 01 Featured project is a dark panel with a scope-style image frame and the signal chain as a flow a red pulse runs through; 02 is a white band with a dot grid; 03 Experience has a sticky heading and a rail that fills red as you scroll; 04 Skills has two endless rows of skills sliding in opposite directions.
   - **Projects:** the Projects page shows each project as a numbered row (image and text, sides alternating); the home page shows a bento grid (one large card, two small, one wide).
   - **Page transitions:** the new page wipes in behind a glowing red edge (Chrome, Edge and Safari; other browsers just open the page).
 - All animation styles are at the end of `src/styles/global.css`. Visitors who turn on "reduce motion" in their phone or computer settings see the site without animation.
