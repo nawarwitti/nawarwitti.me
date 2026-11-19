@@ -64,7 +64,11 @@
     "status": {
       "Completed": "Completed",
       "In progress": "In progress"
-    }
+    },
+    "viewLabel": "View",
+    "viewRows": "Detailed",
+    "viewList": "Compact",
+    "countOf": "{n} of {total}"
   },
   "project": {
     "back": "← All projects",

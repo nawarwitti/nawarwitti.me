@@ -3,7 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectRow from '../components/ProjectRow.astro';
 import PulseLine from '../components/PulseLine.astro';
 import CircuitBackdrop from '../components/CircuitBackdrop.astro';
-import { getProjects, getUi, type Locale } from '../lib/content';
+import Placeholder from '../components/Placeholder.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { getProjects, getUi, projectUrl, type Locale } from '../lib/content';
 
 interface Props {
   locale: Locale;
@@ -11,7 +13,13 @@ interface Props {
 const { locale } = Astro.props;
 const ui = await getUi(locale);
 const projects = await getProjects(locale);
-const tags = [...new Set(projects.flatMap((p) => p.data.tags))];
+const total = projects.length;
+const tagCounts = new Map<string, number>();
+for (const p of projects)
+  for (const t of p.data.tags) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
+const tags = [...tagCounts.entries()];
+const countText = (n: number) =>
+  ui.projects.countOf.replace('{n}', String(n)).replace('{total}', String(total));
 ---
 
 <BaseLayout title={ui.projects.metaTitle} description={ui.projects.metaDescription} locale={locale}>
@@ -24,32 +32,111 @@ const tags = [...new Set(projects.flatMap((p) => p.data.tags))];
     <PulseLine variant="title" animate sweep class="relative" />
   </section>
 
-  <section class="container-page pt-12 pb-28">
-    <div class="mb-8" data-filter hidden>
-      <p id="filter-label" class="mb-3 font-mono text-[13px] text-ink-3">
-        {ui.projects.filterLabel}
-      </p>
-      <div
-        role="group"
-        aria-labelledby="filter-label"
-        class="filter-row -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-      >
-        <button type="button" class="filter-btn" data-tag="" aria-pressed="true">
-          {ui.projects.filterAll}
-        </button>
-        {tags.map((t) => (
-          <button type="button" class="filter-btn" data-tag={t} aria-pressed="false">
-            {t}
+  <section class="container-page pt-8 pb-28">
+    <div class="toolbar" data-filter hidden>
+      <div class="flex min-w-0 flex-1 items-center gap-3">
+        <span id="filter-label" class="sr-only">
+          {ui.projects.filterLabel}
+        </span>
+        <div role="group" aria-labelledby="filter-label" class="filter-row">
+          <button type="button" class="filter-btn" data-tag="" aria-pressed="true">
+            {ui.projects.filterAll}
+            <span class="count">{total}</span>
           </button>
-        ))}
+          {tags.map(([t, n]) => (
+            <button type="button" class="filter-btn" data-tag={t} aria-pressed="false">
+              {t}
+              <span class="count">{n}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <p class="hidden font-mono text-[12px] whitespace-nowrap text-ink-3 sm:block" data-count>
+          {countText(total)}
+        </p>
+        <div class="view-switch" role="group" aria-label={ui.projects.viewLabel}>
+          <button
+            type="button"
+            data-view-btn="rows"
+            aria-pressed="true"
+            title={ui.projects.viewRows}
+          >
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <rect x="2" y="3" width="7" height="6" rx="1.5" fill="currentColor"></rect>
+              <rect x="11" y="4" width="7" height="1.6" rx=".8" fill="currentColor"></rect>
+              <rect x="11" y="7" width="5" height="1.6" rx=".8" fill="currentColor"></rect>
+              <rect x="2" y="11" width="7" height="6" rx="1.5" fill="currentColor"></rect>
+              <rect x="11" y="12" width="7" height="1.6" rx=".8" fill="currentColor"></rect>
+              <rect x="11" y="15" width="5" height="1.6" rx=".8" fill="currentColor"></rect>
+            </svg>
+            <span class="sr-only">{ui.projects.viewRows}</span>
+          </button>
+          <button
+            type="button"
+            data-view-btn="list"
+            aria-pressed="false"
+            title={ui.projects.viewList}
+          >
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <rect x="2" y="4" width="16" height="1.8" rx=".9" fill="currentColor"></rect>
+              <rect x="2" y="9" width="16" height="1.8" rx=".9" fill="currentColor"></rect>
+              <rect x="2" y="14" width="16" height="1.8" rx=".9" fill="currentColor"></rect>
+            </svg>
+            <span class="sr-only">{ui.projects.viewList}</span>
+          </button>
+        </div>
       </div>
     </div>
 
-    <div class="flex flex-col gap-16 sm:gap-24" data-grid data-stagger>
+    <!-- Detailed view -->
+    <div class="mt-10 flex flex-col gap-16 sm:gap-24" data-view="rows" data-stagger>
       {projects.map((p, i) => (
         <ProjectRow ui={ui} locale={locale} project={p} index={i} />
       ))}
     </div>
+
+    <!-- Compact view: one line per project, the cover follows the mouse -->
+    <ol class="plist mt-10" data-view="list" hidden>
+      {projects.map((p, i) => (
+        <li data-tags={p.data.tags.join('|')} style={`view-transition-name: plist-${i}`}>
+          <a href={projectUrl(locale, p.slug)} class="plist-link" data-cover={p.data.cover.src}>
+            <span class="plist-num">{String(i + 1).padStart(2, '0')}</span>
+            <Placeholder
+              label={p.data.cover.label}
+              src={p.data.cover.src}
+              alt=""
+              fit={p.data.cover.fit}
+              width={64}
+              height={48}
+              class="plist-thumb"
+            />
+            <span class="min-w-0">
+              <span class="plist-title">{p.data.title}</span>
+              <span class="mt-1 block font-mono text-[12px] text-ink-3">
+                {[p.data.date, p.data.context].filter(Boolean).join(' · ')}
+              </span>
+            </span>
+            <span class="plist-tags">
+              {p.data.tags.slice(0, 2).map((t) => (
+                <span>{t}</span>
+              ))}
+            </span>
+            <span class="plist-status">
+              <StatusBadge status={p.data.status} label={ui.projects.status[p.data.status]} />
+            </span>
+            <span class="plist-arrow" aria-hidden="true">
+              →
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+
+    <div class="hover-preview" aria-hidden="true">
+      <img alt="" />
+    </div>
+
     <p class="mt-6 text-ink-2" data-empty hidden>
       {ui.projects.noneFound}
     </p>
@@ -58,14 +145,50 @@ const tags = [...new Set(projects.flatMap((p) => p.data.tags))];
 </BaseLayout>
 
 <style>
+  /* Toolbar: sticks under the header while you scroll */
+  .toolbar {
+    position: sticky;
+    top: 64px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-inline: -12px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: rgb(245 243 239 / 0.85);
+    backdrop-filter: blur(12px);
+  }
+  .toolbar[hidden] {
+    display: none;
+  }
   .filter-row {
-    scrollbar-width: thin;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 88%, transparent);
+  }
+  :global([dir='rtl']) .filter-row {
+    mask-image: linear-gradient(to left, #000 88%, transparent);
+  }
+  @media (min-width: 1024px) {
+    .filter-row {
+      flex-wrap: wrap;
+      mask-image: none !important;
+    }
+  }
+  .filter-row::-webkit-scrollbar {
+    display: none;
   }
   .filter-btn {
     flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     white-space: nowrap;
-    min-height: 44px;
-    padding: 0 14px;
+    min-height: 40px;
+    padding-inline: 14px 8px;
     border-radius: 999px;
     border: 1px solid var(--color-card-border);
     background: var(--color-card);
@@ -73,42 +196,300 @@ const tags = [...new Set(projects.flatMap((p) => p.data.tags))];
     font-family: var(--font-mono);
     font-size: 13px;
     cursor: pointer;
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s;
   }
   .filter-btn:hover {
     border-color: var(--color-ink-3);
+  }
+  .filter-btn .count {
+    display: grid;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--color-chip);
+    color: var(--color-ink-2);
+    font-size: 11px;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
   }
   .filter-btn[aria-pressed='true'] {
     background: var(--color-carbon);
     border-color: var(--color-carbon);
     color: var(--color-on-dark);
   }
+  .filter-btn[aria-pressed='true'] .count {
+    background: var(--color-pulse);
+    color: #fff;
+  }
+
+  .view-switch {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--color-card-border);
+    background: var(--color-card);
+  }
+  .view-switch button {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 36px;
+    border-radius: 999px;
+    color: var(--color-ink-3);
+    cursor: pointer;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+  .view-switch button[aria-pressed='true'] {
+    background: var(--color-carbon);
+    color: var(--color-on-dark);
+  }
+
+  /* Compact list */
+  .plist {
+    border-top: 1px solid var(--color-divider);
+  }
+  .plist-link {
+    position: relative;
+    display: grid;
+    grid-template-columns: 34px 56px minmax(0, 1fr) 20px;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 4px;
+    border-bottom: 1px solid var(--color-divider);
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: padding 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .plist-link::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-card);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .plist-link:hover::before {
+    transform: scaleY(1);
+  }
+  .plist-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-pulse-text-light);
+  }
+  .plist :global(.plist-thumb) {
+    width: 56px;
+    height: 42px;
+    border-radius: 8px;
+    padding: 0;
+    font-size: 0;
+  }
+  .plist-title {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .plist-tags,
+  .plist-status {
+    display: none;
+  }
+  .plist-arrow {
+    color: var(--color-pulse-text-light);
+    transition: transform 0.3s;
+  }
+  :global([dir='rtl']) .plist-arrow {
+    scale: -1 1;
+  }
+  .plist-link:hover .plist-arrow {
+    transform: translateX(5px);
+  }
+  @media (min-width: 900px) {
+    .plist-link {
+      grid-template-columns: 44px minmax(0, 1fr) auto auto 24px;
+      gap: 24px;
+      padding-block: 24px;
+    }
+    .plist-link:hover {
+      padding-inline: 18px;
+    }
+    .plist :global(.plist-thumb) {
+      display: none;
+    }
+    .plist-title {
+      font-size: 24px;
+    }
+    .plist-tags {
+      display: flex;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--color-ink-3);
+    }
+    .plist-tags span {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--color-chip);
+    }
+    .plist-status {
+      display: block;
+    }
+  }
+
+  /* Floating cover that follows the mouse in the compact list */
+  .hover-preview {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 30;
+    width: 300px;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid var(--color-card-border);
+    background: var(--color-card);
+    box-shadow: 0 30px 60px -25px rgb(17 17 17 / 0.5);
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.85;
+    transition:
+      opacity 0.25s,
+      scale 0.25s;
+  }
+  .hover-preview.is-on {
+    opacity: 1;
+    scale: 1;
+  }
+  .hover-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hover-preview.is-contain img {
+    object-fit: contain;
+    padding: 8px;
+  }
 </style>
 
 <script>
-  // Simple client-side tag filter. Without JS every project stays visible.
+  // Tag filter and view switch. Without JS every project stays visible in the detailed view.
   const filter = document.querySelector<HTMLElement>('[data-filter]');
-  const cards = document.querySelectorAll<HTMLElement>('[data-grid] > article');
+  const rows = document.querySelectorAll<HTMLElement>('[data-view="rows"] > article');
+  const items = document.querySelectorAll<HTMLElement>('[data-view="list"] > li');
+  const views = document.querySelectorAll<HTMLElement>('[data-view]');
   const empty = document.querySelector<HTMLElement>('[data-empty]');
   const status = document.querySelector<HTMLElement>('[data-status]');
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const countTemplate = count?.textContent?.trim().replace(/\d+/, '{n}') ?? '';
+
+  // Animate layout changes when the browser can.
+  const animate = (change: () => void) => {
+    if (!reduced && 'startViewTransition' in document) document.startViewTransition(change);
+    else change();
+  };
 
   if (filter) {
     filter.hidden = false;
+    rows.forEach((r, i) => (r.style.viewTransitionName = `prow-${i}`));
+
     const buttons = filter.querySelectorAll<HTMLButtonElement>('button[data-tag]');
     buttons.forEach((btn) =>
-      btn.addEventListener('click', () => {
-        const tag = btn.dataset.tag ?? '';
-        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        let shown = 0;
-        cards.forEach((card) => {
-          const match = !tag || (card.dataset.tags ?? '').split('|').includes(tag);
-          card.hidden = !match;
-          // Keep the image sides alternating among the projects still shown.
-          if (match) card.classList.toggle('is-flipped', shown++ % 2 === 1);
-        });
-        if (empty) empty.hidden = shown > 0;
-        if (status)
-          status.textContent = (status.dataset.template ?? '{n}').replace('{n}', String(shown));
-      }),
+      btn.addEventListener('click', () =>
+        animate(() => {
+          const tag = btn.dataset.tag ?? '';
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          const matches = (el: HTMLElement) =>
+            !tag || (el.dataset.tags ?? '').split('|').includes(tag);
+          let shown = 0;
+          rows.forEach((row) => {
+            const match = matches(row);
+            row.hidden = !match;
+            // Keep the image sides alternating among the projects still shown.
+            if (match) row.classList.toggle('is-flipped', shown++ % 2 === 1);
+          });
+          items.forEach((li) => (li.hidden = !matches(li)));
+          if (empty) empty.hidden = shown > 0;
+          if (count) count.textContent = countTemplate.replace('{n}', String(shown));
+          if (status)
+            status.textContent = (status.dataset.template ?? '{n}').replace('{n}', String(shown));
+        }),
+      ),
     );
+
+    // View switch, remembered between visits
+    const viewButtons = filter.querySelectorAll<HTMLButtonElement>('[data-view-btn]');
+    const setView = (v: string) => {
+      viewButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.viewBtn === v)));
+      views.forEach((el) => (el.hidden = el.dataset.view !== v));
+      // Items revealed while hidden: make sure they show.
+      document
+        .querySelectorAll(`[data-view="${v}"] [data-reveal], [data-view="${v}"] > [data-reveal]`)
+        .forEach((el) => el.classList.add('is-visible'));
+      try {
+        localStorage.setItem('projectsView', v);
+      } catch {
+        /* not remembered */
+      }
+    };
+    viewButtons.forEach((b) =>
+      b.addEventListener('click', () => animate(() => setView(b.dataset.viewBtn!))),
+    );
+    try {
+      const saved = localStorage.getItem('projectsView');
+      if (saved === 'list') setView('list');
+    } catch {
+      /* ignore */
+    }
+  }
+
+  // Cover preview that follows the mouse over the compact list (mouse only)
+  const preview = document.querySelector<HTMLElement>('.hover-preview');
+  const img = preview?.querySelector('img');
+  if (preview && img && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let x = 0;
+    let y = 0;
+    let px = 0;
+    let py = 0;
+    let raf = 0;
+    const tick = () => {
+      px += (x - px) * (reduced ? 1 : 0.18);
+      py += (y - py) * (reduced ? 1 : 0.18);
+      // Keep it on screen: flip to the other side of the cursor near the edge.
+      const w = preview.offsetWidth;
+      const left = px + 24 + w > window.innerWidth ? px - 24 - w : px + 24;
+      preview.style.transform = `translate(${left}px, ${py - 100}px)`;
+      raf = Math.abs(x - px) + Math.abs(y - py) > 0.5 ? requestAnimationFrame(tick) : 0;
+    };
+    document.querySelectorAll<HTMLAnchorElement>('.plist-link').forEach((link) => {
+      const src = link.dataset.cover;
+      const contain = link.querySelector('img')?.classList.contains('object-contain');
+      link.addEventListener('mouseenter', (e) => {
+        if (!src) return;
+        img.src = src;
+        preview.classList.toggle('is-contain', Boolean(contain));
+        x = px = e.clientX;
+        y = py = e.clientY;
+        tick();
+        preview.classList.add('is-on');
+      });
+      link.addEventListener('mousemove', (e) => {
+        x = e.clientX;
+        y = e.clientY;
+        if (!raf) raf = requestAnimationFrame(tick);
+      });
+      link.addEventListener('mouseleave', () => preview.classList.remove('is-on'));
+    });
   }
 </script>

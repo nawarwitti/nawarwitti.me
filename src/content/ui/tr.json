@@ -75,7 +75,11 @@
     "status": {
       "Completed": "Tamamlandı",
       "In progress": "Devam ediyor"
-    }
+    },
+    "viewLabel": "Görünüm",
+    "viewRows": "Detaylı",
+    "viewList": "Kompakt",
+    "countOf": "{n} / {total}"
   },
   "project": {
     "back": "← Tüm projeler",

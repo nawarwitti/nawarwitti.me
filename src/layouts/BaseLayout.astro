@@ -129,10 +129,12 @@ const person = {
       document.documentElement.classList.add('js');
       // Theme before paint: the visitor's saved choice, else the device setting.
       (function () {
-        var t = null;
+        let t = null;
         try {
           t = localStorage.getItem('theme');
-        } catch (e) {}
+        } catch {
+          /* storage blocked: use the device setting */
+        }
         if (t !== 'dark' && t !== 'light') {
           t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }

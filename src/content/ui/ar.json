@@ -75,7 +75,11 @@
     "status": {
       "Completed": "مكتمل",
       "In progress": "قيد التنفيذ"
-    }
+    },
+    "viewLabel": "طريقة العرض",
+    "viewRows": "مفصّل",
+    "viewList": "مختصر",
+    "countOf": "{n} من {total}"
   },
   "project": {
     "back": "→ كل المشاريع",
