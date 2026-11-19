@@ -1,5 +1,7 @@
 ---
 import { render } from 'astro:content';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PulseLine from '../components/PulseLine.astro';
 import CircuitBackdrop from '../components/CircuitBackdrop.astro';
@@ -29,6 +31,9 @@ const { Content } = await render(project);
 const hasBody = Boolean(project.body?.trim());
 const backHref = localePath(locale, '/projects/');
 
+// Share image made by `npm run og` (falls back to the site image if it hasn't been made yet).
+const ogPath = `/og/${locale}/${project.slug}.jpg`;
+const ogImage = existsSync(path.join(process.cwd(), 'public', ogPath)) ? ogPath : undefined;
 const gallery = p.gallery.length > 0 ? p.gallery : [p.cover];
 const resultsLabel = p.status === 'In progress' ? ui.project.results : ui.project.resultsCompleted;
 const ideaLabel = [p.problem && ui.project.problem, p.approach && ui.project.approach]
@@ -67,6 +72,7 @@ const pager =
   description={p.summary}
   locale={locale}
   type="article"
+  image={ogImage}
   preloadImage={p.cover.src}
 >
   <!-- Hero: text on one side, the cover in a scope frame on the other -->
