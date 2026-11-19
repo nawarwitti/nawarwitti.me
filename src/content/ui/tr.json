@@ -79,7 +79,16 @@
     "tools": "Araçlar ve parçalar",
     "gallery": "Galeri",
     "nextSteps": "Sonraki adımlar",
-    "dateLabel": "Tarih"
+    "dateLabel": "Tarih",
+    "onThisPage": "Bu sayfada",
+    "statusLabel": "Durum",
+    "contextLabel": "Kapsam",
+    "prevProject": "Önceki proje",
+    "nextProject": "Sonraki proje",
+    "openImage": "Görseli aç",
+    "closeImage": "Kapat",
+    "prevImage": "Önceki görsel",
+    "nextImage": "Sonraki görsel"
   },
   "experience": {
     "metaTitle": "Deneyim — Nawar Witti",

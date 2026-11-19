@@ -79,7 +79,16 @@
     "tools": "الأدوات والقطع",
     "gallery": "معرض الصور",
     "nextSteps": "الخطوات القادمة",
-    "dateLabel": "التاريخ"
+    "dateLabel": "التاريخ",
+    "onThisPage": "في هذه الصفحة",
+    "statusLabel": "الحالة",
+    "contextLabel": "الإطار",
+    "prevProject": "المشروع السابق",
+    "nextProject": "المشروع التالي",
+    "openImage": "فتح الصورة",
+    "closeImage": "إغلاق",
+    "prevImage": "الصورة السابقة",
+    "nextImage": "الصورة التالية"
   },
   "experience": {
     "metaTitle": "الخبرات — نوار وتي",

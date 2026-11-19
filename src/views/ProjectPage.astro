@@ -6,7 +6,16 @@ import CircuitBackdrop from '../components/CircuitBackdrop.astro';
 import Placeholder from '../components/Placeholder.astro';
 import StatusBadge from '../components/StatusBadge.astro';
 import Tag from '../components/Tag.astro';
-import { getUi, localePath, type Locale, type Project } from '../lib/content';
+import SectionHeading from '../components/SectionHeading.astro';
+import SignalFlow from '../components/SignalFlow.astro';
+import {
+  getProjects,
+  getUi,
+  localePath,
+  projectUrl,
+  type Locale,
+  type Project,
+} from '../lib/content';
 
 interface Props {
   locale: Locale;
@@ -19,8 +28,36 @@ const { Content } = await render(project);
 const hasBody = Boolean(project.body?.trim());
 const backHref = localePath(locale, '/projects/');
 
-const subtitle = [p.fullTitle, p.context].filter(Boolean).join('. ');
 const gallery = p.gallery.length > 0 ? p.gallery : [p.cover];
+const resultsLabel = p.status === 'In progress' ? ui.project.results : ui.project.resultsCompleted;
+const ideaLabel = [p.problem && ui.project.problem, p.approach && ui.project.approach]
+  .filter(Boolean)
+  .join(' · ');
+
+// Sections in page order; only the ones this project has. Their position gives the number.
+const sections = [
+  (p.problem || p.approach) && { id: 'idea', label: ideaLabel },
+  p.chain.length > 0 && { id: 'chain', label: ui.project.chain },
+  p.results.length > 0 && { id: 'results', label: resultsLabel },
+  p.whatIDid.length > 0 && { id: 'work', label: ui.project.whatIDid },
+  p.nextSteps.length > 0 && { id: 'next', label: ui.project.nextSteps },
+  p.tools.length > 0 && { id: 'tools', label: ui.project.tools },
+  { id: 'gallery', label: ui.project.gallery },
+].filter((s): s is { id: string; label: string } => Boolean(s));
+const num = (id: string) => String(sections.findIndex((s) => s.id === id) + 1).padStart(2, '0');
+
+// Previous / next project (wraps around)
+const all = await getProjects(locale);
+const at = all.findIndex((x) => x.slug === project.slug);
+const prev = all[(at - 1 + all.length) % all.length];
+const next = all[(at + 1) % all.length];
+const pager =
+  all.length > 1
+    ? [
+        { kind: 'prev', label: ui.project.prevProject, item: prev },
+        { kind: 'next', label: ui.project.nextProject, item: next },
+      ]
+    : [];
 ---
 
 <BaseLayout
@@ -28,197 +65,925 @@ const gallery = p.gallery.length > 0 ? p.gallery : [p.cover];
   description={p.summary}
   locale={locale}
   type="article"
+  preloadImage={p.cover.src}
 >
+  <!-- Hero: text on one side, the cover in a scope frame on the other -->
   <section class="on-dark relative isolate overflow-hidden bg-carbon text-on-dark">
     <CircuitBackdrop variant="band" />
-    <div class="container-page relative pt-12 pb-14 sm:pt-16">
+    <div class="container-page relative pt-10 pb-14 sm:pt-14 sm:pb-16">
       <a
         href={backHref}
         class="mb-8 inline-flex min-h-11 items-center text-[15px] text-on-dark-2 no-underline hover:text-on-dark"
       >
         {ui.project.back}
       </a>
-      <div class="mb-5 flex flex-wrap gap-2">
-        <StatusBadge status={p.status} label={ui.projects.status[p.status]} tone="dark" />
-        {p.contextTags.map((t) => (
-          <Tag tone="dark">{t}</Tag>
-        ))}
-        {p.tags.map((t) => (
-          <Tag tone="dark">{t}</Tag>
-        ))}
+      <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14">
+        <div class="min-w-0">
+          <div class="mb-5 flex flex-wrap gap-2">
+            <StatusBadge status={p.status} label={ui.projects.status[p.status]} tone="dark" />
+            {p.tags.map((t) => (
+              <Tag tone="dark">{t}</Tag>
+            ))}
+          </div>
+          <h1 class="text-[36px] leading-[1.08] sm:text-[54px]">{p.title}</h1>
+          <p class="mt-5 max-w-[640px] text-lg leading-relaxed text-on-dark-2">{p.summary}</p>
+          {p.fullTitle && (
+            <p class="mt-4 max-w-[640px] border-s-2 border-pulse ps-4 text-[15px] leading-relaxed text-on-dark-3 italic">
+              {p.fullTitle}
+            </p>
+          )}
+
+          <dl class="spec mt-8 grid gap-px overflow-hidden rounded-[12px] border border-carbon-line bg-carbon-line sm:grid-cols-3">
+            <div class="bg-carbon p-4">
+              <dt class="font-mono text-[11px] text-on-dark-3">{ui.project.statusLabel}</dt>
+              <dd class="mt-1 text-[15px] font-semibold">{ui.projects.status[p.status]}</dd>
+            </div>
+            {p.date && (
+              <div class="bg-carbon p-4">
+                <dt class="font-mono text-[11px] text-on-dark-3">{ui.project.dateLabel}</dt>
+                <dd class="mt-1 text-[15px] font-semibold">{p.date}</dd>
+              </div>
+            )}
+            {p.context && (
+              <div class:list={['bg-carbon p-4', { 'sm:col-span-2': !p.date }]}>
+                <dt class="font-mono text-[11px] text-on-dark-3">{ui.project.contextLabel}</dt>
+                <dd class="mt-1 text-[15px] leading-snug font-semibold">{p.context}</dd>
+              </div>
+            )}
+          </dl>
+        </div>
+
+        <figure class="hero-scope">
+          <div class="scope-screen relative overflow-hidden rounded-[16px] border border-carbon-line">
+            <Placeholder
+              label={p.cover.label}
+              src={p.cover.src}
+              alt={p.cover.alt}
+              fit={p.cover.fit}
+              tone="dark"
+              width={560}
+              height={380}
+              loading="eager"
+              class="relative aspect-[3/2] h-auto w-full border-0 bg-transparent"
+            />
+            <span class="scope-scan" aria-hidden="true"></span>
+          </div>
+          <figcaption class="mt-3 flex items-center gap-2 font-mono text-[11px] text-on-dark-3">
+            <span class="rec-dot" aria-hidden="true"></span>
+            {p.cover.label}
+          </figcaption>
+        </figure>
       </div>
-      <h1 class="max-w-[900px] text-[36px] leading-[1.1] sm:text-[54px]">{p.title}</h1>
-      {subtitle && (
-        <p class="mt-5 max-w-[760px] text-lg leading-relaxed text-on-dark-2">{subtitle}</p>
-      )}
-      {p.date && (
-        <p class="mt-4 font-mono text-sm text-on-dark-3">
-          {ui.project.dateLabel}: {p.date}
-        </p>
-      )}
     </div>
     <PulseLine variant="title" animate sweep class="relative" />
   </section>
 
-  {(p.problem || p.approach) && (
-    <section class="container-page grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-10 pt-16">
-      {p.problem && (
-        <div>
-          <h2 class="eyebrow mb-2.5 font-mono font-normal text-pulse-text-light">
-            {ui.project.problem}
-          </h2>
-          <p class="text-lg leading-[1.65] text-[#2E2E2A]">{p.problem}</p>
+  <!-- Body: sticky contents list on wide screens, numbered sections -->
+  <section class="container-page grid gap-14 pt-16 pb-20 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-16">
+    <aside class="hidden lg:block">
+      <nav class="toc sticky top-28" aria-label={ui.project.onThisPage}>
+        <p class="font-mono text-[12px] text-ink-3">{ui.project.onThisPage}</p>
+        <div class="relative mt-4">
+          <span class="toc-track" aria-hidden="true">
+            <span class="toc-fill"></span>
+          </span>
+          <ol class="flex flex-col gap-1">
+            {sections.map((s) => (
+              <li>
+                <a href={`#${s.id}`} class="toc-link" data-toc={s.id}>
+                  <span class="font-mono text-[11px]">{num(s.id)}</span>
+                  <span>{s.label}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
         </div>
-      )}
-      {p.approach && (
-        <div>
-          <h2 class="eyebrow mb-2.5 font-mono font-normal text-pulse-text-light">
-            {ui.project.approach}
-          </h2>
-          <p class="text-lg leading-[1.65] text-[#2E2E2A]">{p.approach}</p>
-        </div>
-      )}
-    </section>
-  )}
+      </nav>
+    </aside>
 
-  {p.chain.length > 0 && (
-    <section class="container-page pt-16">
-      <h2 class="mb-6 text-[28px] sm:text-[32px]">{ui.project.chain}</h2>
-      <ol class="flex flex-wrap items-stretch gap-2.5" data-stagger>
-        {p.chain.map((c, i) => (
-          <li
-            class:list={[
-              'flex-[1_1_150px] rounded-[8px] bg-card p-4',
-              i === p.chain.length - 1
-                ? 'border-[1.5px] border-pulse'
-                : 'border border-card-border',
-            ]}
+    <div class="article min-w-0" data-article>
+      {(p.problem || p.approach) && (
+        <section id="idea" class="block-section" aria-labelledby="idea-h">
+          <SectionHeading id="idea-h" index={num('idea')} title={ideaLabel} />
+          <div class:list={['idea-grid', { 'has-both': p.problem && p.approach }]}>
+            {p.problem && (
+              <div class="idea-card" data-reveal="right">
+                <p class="font-mono text-[12px] text-pulse-text-light">{ui.project.problem}</p>
+                <p class="mt-3 text-[17px] leading-[1.7] text-ink-2">{p.problem}</p>
+              </div>
+            )}
+            {p.problem && p.approach && (
+              <span class="idea-arrow" aria-hidden="true">
+                <span>→</span>
+              </span>
+            )}
+            {p.approach && (
+              <div class="idea-card is-answer on-dark" data-reveal="left">
+                <p class="font-mono text-[12px] text-pulse-text-dark">{ui.project.approach}</p>
+                <p class="mt-3 text-[17px] leading-[1.7] text-on-dark">{p.approach}</p>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {p.chain.length > 0 && (
+        <section id="chain" class="block-section" aria-labelledby="chain-h">
+          <SectionHeading id="chain-h" index={num('chain')} title={ui.project.chain} />
+          <div
+            class="on-dark relative isolate overflow-hidden rounded-[20px] bg-carbon p-6 text-on-dark sm:p-8"
+            data-reveal="zoom"
           >
-            <p class="font-mono text-xs text-ink-3">{String(i + 1).padStart(2, '0')}</p>
-            <p class="mt-2 text-[17px] font-semibold">{c.name}</p>
-            <p class="mt-1.5 text-sm leading-normal text-ink-2">{c.role}</p>
-          </li>
-        ))}
-      </ol>
-      {p.chainNote && <p class="mt-3.5 text-[15px] text-ink-2">{p.chainNote}</p>}
-    </section>
-  )}
+            <CircuitBackdrop variant="band" />
+            <div class="relative">
+              <SignalFlow chain={p.chain} />
+              {p.chainNote && (
+                <p class="mt-6 font-mono text-xs leading-relaxed text-on-dark-3">{p.chainNote}</p>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
 
-  {p.results.length > 0 && (
-    <section class="container-page pt-16">
-      <h2 class="mb-6 text-[28px] sm:text-[32px]">
-        {p.status === 'In progress' ? ui.project.results : ui.project.resultsCompleted}
-      </h2>
-      <ul class="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3.5" data-stagger>
-        {p.results.map((r) => (
-          <li class="on-dark rounded-[10px] bg-carbon p-6 text-on-dark">
-            <p class="font-serif text-[34px] leading-tight sm:text-[40px]">{r.value}</p>
-            <p class="mt-1.5 text-sm text-on-dark-3">{r.label}</p>
-          </li>
-        ))}
-      </ul>
-      {p.resultsNote && <p class="mt-3.5 text-[15px] text-ink-2">{p.resultsNote}</p>}
-    </section>
-  )}
-
-  <section class="container-page grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-12 pt-16">
-    {p.whatIDid.length > 0 && (
-      <div>
-        <h2 class="mb-5 text-[28px] sm:text-[32px]">{ui.project.whatIDid}</h2>
-        <ul class="flex list-disc flex-col gap-3.5 ps-5 text-base leading-relaxed text-[#2E2E2A] marker:text-pulse">
-          {p.whatIDid.map((item) => (
-            <li>{item}</li>
-          ))}
-        </ul>
-      </div>
-    )}
-    <div>
-      {p.nextSteps.length > 0 && (
-        <>
-          <h2 class="mb-5 text-[28px] sm:text-[32px]">{ui.project.nextSteps}</h2>
-          <ul class="flex list-disc flex-col gap-3.5 ps-5 text-base leading-relaxed text-[#2E2E2A] marker:text-ink-3">
-            {p.nextSteps.map((item) => (
-              <li>{item}</li>
+      {p.results.length > 0 && (
+        <section id="results" class="block-section" aria-labelledby="results-h">
+          <SectionHeading id="results-h" index={num('results')} title={resultsLabel} />
+          <ul class="grid gap-4 sm:grid-cols-2" data-stagger>
+            {p.results.map((r) => (
+              <li class="result" data-glow>
+                <p class="font-serif text-[36px] leading-tight text-ink sm:text-[42px]">
+                  {r.value}
+                </p>
+                <p class="mt-2 text-[15px] leading-snug text-ink-2">{r.label}</p>
+                <svg
+                  class="result-trace"
+                  viewBox="0 0 200 24"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <polyline
+                    points="0,12 70,12 80,12 86,3 92,21 98,12 200,12"
+                    pathLength="1"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    vector-effect="non-scaling-stroke"
+                  />
+                </svg>
+              </li>
             ))}
           </ul>
-        </>
+          {p.resultsNote && <p class="mt-4 text-[15px] text-ink-2">{p.resultsNote}</p>}
+        </section>
       )}
+
+      {p.whatIDid.length > 0 && (
+        <section id="work" class="block-section" aria-labelledby="work-h">
+          <SectionHeading id="work-h" index={num('work')} title={ui.project.whatIDid} />
+          <ol class="work-rail">
+            {p.whatIDid.map((item, i) => (
+              <li
+                class="work-step"
+                data-reveal="right"
+                style={`--reveal-delay:${Math.min(i, 4) * 80}ms`}
+              >
+                <span class="work-num" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <p class="work-card">{item}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {p.nextSteps.length > 0 && (
+        <section id="next" class="block-section" aria-labelledby="next-h">
+          <SectionHeading id="next-h" index={num('next')} title={ui.project.nextSteps} />
+          <ul class="grid gap-3.5 sm:grid-cols-2" data-stagger>
+            {p.nextSteps.map((item) => (
+              <li class="next-card">
+                <span class="next-ring" aria-hidden="true"></span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {p.tools.length > 0 && (
-        <>
-          <h2
-            class:list={[
-              'mb-2.5 font-mono text-sm font-normal text-ink-3',
-              p.nextSteps.length > 0 ? 'mt-7' : 'mt-0 sm:mt-3',
-            ]}
-          >
-            {ui.project.tools}
-          </h2>
-          <ul class="flex flex-wrap gap-2">
+        <section id="tools" class="block-section" aria-labelledby="tools-h">
+          <SectionHeading id="tools-h" index={num('tools')} title={ui.project.tools} />
+          <ul class="flex flex-wrap gap-2.5" data-stagger>
             {p.tools.map((t) => (
               <li>
                 <Tag size="md">{t}</Tag>
               </li>
             ))}
           </ul>
-        </>
+        </section>
+      )}
+
+      {hasBody && (
+        <section class="prose-body block-section">
+          <Content />
+        </section>
+      )}
+
+      <section id="gallery" class="block-section" aria-labelledby="gallery-h">
+        <SectionHeading id="gallery-h" index={num('gallery')} title={ui.project.gallery} />
+        <ul class="grid gap-4 sm:grid-cols-2" data-stagger>
+          {gallery.map((img, i) => {
+            const wide = gallery.length % 2 === 1 && i === 0;
+            return img.src ? (
+              <li class:list={{ 'sm:col-span-2': wide }}>
+                <figure>
+                  <a
+                    href={img.src}
+                    target="_blank"
+                    rel="noopener"
+                    class="shot group"
+                    data-lightbox
+                    data-caption={img.label}
+                    data-alt={img.alt ?? img.label}
+                    aria-label={`${ui.project.openImage}: ${img.label}`}
+                  >
+                    <Placeholder
+                      label={img.label}
+                      src={img.src}
+                      alt={img.alt}
+                      fit={img.fit}
+                      width={wide ? 820 : 400}
+                      height={wide ? 360 : 240}
+                      class:list={[
+                        'w-full transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100',
+                        wide ? 'h-[240px] sm:h-[360px]' : 'h-[240px]',
+                      ]}
+                    />
+                    <span class="shot-zoom" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="18"
+                        height="18"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                      </svg>
+                    </span>
+                  </a>
+                  <figcaption class="mt-2.5 text-sm leading-snug text-ink-2">
+                    {img.label}
+                  </figcaption>
+                </figure>
+              </li>
+            ) : (
+              <li class:list={{ 'sm:col-span-2': wide }}>
+                <Placeholder
+                  label={img.label}
+                  width={400}
+                  height={240}
+                  class="h-[240px] w-full rounded-[14px]"
+                />
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {p.disclaimer && (
+        <p class="mt-16 rounded-[10px] border border-divider bg-card px-4.5 py-4 text-sm text-ink-2">
+          {p.disclaimer}
+        </p>
       )}
     </div>
   </section>
 
-  {hasBody && (
-    <section class="prose-body container-page pt-16">
-      <Content />
-    </section>
+  <!-- Previous / next project -->
+  {pager.length > 0 && (
+    <nav
+      class="on-dark relative isolate overflow-hidden bg-carbon py-16 text-on-dark"
+      aria-label={ui.nav.projects}
+    >
+      <CircuitBackdrop variant="band" />
+      <div class="container-page relative">
+        <div class="grid gap-4 sm:grid-cols-2">
+          {pager.map(({ kind, label, item }) => (
+            <a
+              href={projectUrl(locale, item.slug)}
+              class:list={['pager group', { 'sm:text-end': kind === 'next' }]}
+              rel={kind}
+              data-reveal={kind === 'prev' ? 'right' : 'left'}
+            >
+              <span
+                class:list={[
+                  'flex items-center gap-2 font-mono text-[12px] text-pulse-text-dark',
+                  { 'sm:justify-end': kind === 'next' },
+                ]}
+              >
+                {kind === 'prev' && (
+                  <span class="pager-arrow is-prev" aria-hidden="true">
+                    ←
+                  </span>
+                )}
+                {label}
+                {kind === 'next' && (
+                  <span class="pager-arrow" aria-hidden="true">
+                    →
+                  </span>
+                )}
+              </span>
+              <span class="mt-3 block font-serif text-[22px] leading-snug sm:text-[26px]">
+                {item.data.title}
+              </span>
+            </a>
+          ))}
+        </div>
+        <a
+          href={backHref}
+          class="mt-10 inline-flex min-h-11 items-center text-[15px] text-on-dark-2 hover:text-on-dark"
+        >
+          {ui.project.back}
+        </a>
+      </div>
+    </nav>
   )}
 
-  <section class="container-page pt-16">
-    <h2 class="mb-6 text-[28px] sm:text-[32px]">{ui.project.gallery}</h2>
-    <ul class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-3.5" data-stagger>
-      {gallery.map((img) =>
-        img.src ? (
-          <li>
-            <figure>
-              <a href={img.src} target="_blank" rel="noopener" class="block">
-                <Placeholder
-                  label={img.label}
-                  src={img.src}
-                  alt={img.alt}
-                  fit={img.fit}
-                  width={400}
-                  height={220}
-                  class="h-[220px] w-full rounded-[10px] border border-card-border transition-colors hover:border-ink-3"
-                />
-              </a>
-              <figcaption class="mt-2 text-sm leading-snug text-ink-2">{img.label}</figcaption>
-            </figure>
-          </li>
-        ) : (
-          <li>
-            <Placeholder
-              label={img.label}
-              width={400}
-              height={220}
-              class="h-[220px] w-full rounded-[10px]"
-            />
-          </li>
-        ),
-      )}
-    </ul>
-  </section>
-
-  <section class="container-page pt-14 pb-24">
-    {p.disclaimer && (
-      <p class="mb-8 rounded-[8px] border border-divider bg-card px-4.5 py-4 text-sm text-ink-2">
-        {p.disclaimer}
-      </p>
-    )}
-    <a href={backHref} class="link-light inline-flex min-h-11 items-center text-base">
-      {ui.project.back}
-    </a>
-  </section>
+  <!-- Image viewer -->
+  <dialog class="lightbox" aria-label={ui.project.gallery}>
+    <figure class="lightbox-figure">
+      <img class="lightbox-img" alt="" />
+      <figcaption class="lightbox-cap">
+        <span class="lightbox-text"></span>
+        <span class="lightbox-count font-mono"></span>
+      </figcaption>
+    </figure>
+    <button
+      type="button"
+      class="lb-btn lb-close"
+      data-lb="close"
+      aria-label={ui.project.closeImage}
+    >
+      ✕
+    </button>
+    <button type="button" class="lb-btn lb-prev" data-lb="prev" aria-label={ui.project.prevImage}>
+      <span class="lb-arrow">←</span>
+    </button>
+    <button type="button" class="lb-btn lb-next" data-lb="next" aria-label={ui.project.nextImage}>
+      <span class="lb-arrow">→</span>
+    </button>
+  </dialog>
 </BaseLayout>
 
+<script>
+  // Contents list: highlight the section being read and fill the track as you scroll.
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc]'));
+  const article = document.querySelector<HTMLElement>('[data-article]');
+  const fill = document.querySelector<HTMLElement>('.toc-fill');
+  if (links.length && article) {
+    const targets = links
+      .map((a) => document.getElementById(a.dataset.toc!))
+      .filter((el): el is HTMLElement => Boolean(el));
+    let active = '';
+    let queued = false;
+    const progress = () => {
+      queued = false;
+      const r = article.getBoundingClientRect();
+      const line = window.innerHeight * 0.4;
+      const done = (line - r.top) / r.height;
+      fill?.style.setProperty('--p', String(Math.min(1, Math.max(0, done))));
+      // The current section is the last one whose top has passed the reading line.
+      let id = targets[0]?.id ?? '';
+      for (const t of targets) if (t.getBoundingClientRect().top <= line) id = t.id;
+      if (id !== active) {
+        active = id;
+        links.forEach((a) =>
+          a.dataset.toc === id
+            ? a.setAttribute('aria-current', 'location')
+            : a.removeAttribute('aria-current'),
+        );
+      }
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(progress);
+        }
+      },
+      { passive: true },
+    );
+    progress();
+  }
+
+  // Gallery viewer: opens images in a dialog; links still work without JavaScript.
+  const dialog = document.querySelector<HTMLDialogElement>('.lightbox');
+  const shots = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-lightbox]'));
+  if (dialog && shots.length && typeof dialog.showModal === 'function') {
+    const img = dialog.querySelector<HTMLImageElement>('.lightbox-img')!;
+    const text = dialog.querySelector<HTMLElement>('.lightbox-text')!;
+    const count = dialog.querySelector<HTMLElement>('.lightbox-count')!;
+    const rtl = document.documentElement.dir === 'rtl';
+    let current = 0;
+    if (shots.length < 2) dialog.classList.add('is-single');
+
+    const show = (n: number) => {
+      current = (n + shots.length) % shots.length;
+      const a = shots[current];
+      img.src = a.href;
+      img.alt = a.dataset.alt ?? '';
+      text.textContent = a.dataset.caption ?? '';
+      count.textContent = shots.length > 1 ? `${current + 1} / ${shots.length}` : '';
+    };
+
+    shots.forEach((a, n) =>
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        show(n);
+        dialog.showModal();
+      }),
+    );
+    dialog.addEventListener('click', (e) => {
+      const action = (e.target as HTMLElement).closest<HTMLElement>('[data-lb]')?.dataset.lb;
+      if (action === 'close' || e.target === dialog) dialog.close();
+      else if (action === 'prev') show(current - 1);
+      else if (action === 'next') show(current + 1);
+    });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const forward = (e.key === 'ArrowRight') !== rtl;
+      show(current + (forward ? 1 : -1));
+    });
+  }
+</script>
+
 <style>
+  /* Hero cover frame (same look as the home showcase) */
+  .scope-screen {
+    background:
+      linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 24px 24px,
+      #0b0b0b;
+    box-shadow:
+      0 0 0 6px rgb(255 255 255 / 0.03),
+      0 30px 60px -30px rgb(215 38 61 / 0.45);
+  }
+  .rec-dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-pulse-text-dark);
+  }
+  .scope-scan {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgb(255 138 152 / 0.18) 48%,
+      rgb(255 138 152 / 0.35) 50%,
+      transparent 52%
+    );
+    background-size: 100% 220%;
+    opacity: 0;
+  }
+
+  /* Contents list */
+  .toc-track {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    inset-inline-start: 0;
+    width: 2px;
+    background: var(--color-divider);
+  }
+  .toc-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-pulse);
+    transform-origin: top;
+    transform: scaleY(var(--p, 0));
+  }
+  .toc-link {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    min-height: 36px;
+    padding-block: 7px;
+    padding-inline: 16px 0;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--color-ink-3);
+    text-decoration: none;
+    transition:
+      color 0.2s,
+      transform 0.25s;
+  }
+  .toc-link:hover {
+    color: var(--color-ink);
+  }
+  .toc-link[aria-current] {
+    color: var(--color-ink);
+    font-weight: 600;
+    transform: translateX(4px);
+  }
+  :global([dir='rtl']) .toc-link[aria-current] {
+    transform: translateX(-4px);
+  }
+  .toc-link[aria-current] span:first-child {
+    color: var(--color-pulse-text-light);
+  }
+
+  .article {
+    display: flex;
+    flex-direction: column;
+    gap: 88px;
+  }
+  .block-section {
+    scroll-margin-top: 110px;
+  }
+  .block-section :global(h2) {
+    font-size: clamp(28px, 4vw, 38px);
+  }
+
+  /* Problem → idea */
+  .idea-grid {
+    position: relative;
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 768px) {
+    .idea-grid.has-both {
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+  }
+  .idea-card {
+    border-radius: 16px;
+    border: 1px solid var(--color-card-border);
+    background: var(--color-card);
+    padding: 26px 28px;
+  }
+  .idea-card.is-answer {
+    background: var(--color-carbon);
+    border-color: var(--color-pulse);
+    box-shadow: 0 24px 50px -30px rgb(215 38 61 / 0.6);
+  }
+  .idea-arrow {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    .idea-arrow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin: -22px 0 0 -22px;
+      border-radius: 50%;
+      background: var(--color-pulse);
+      color: #fff;
+      box-shadow: 0 0 0 6px var(--color-paper);
+    }
+    :global([dir='rtl']) .idea-arrow span {
+      transform: scaleX(-1);
+    }
+  }
+
+  /* Results */
+  .result {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid var(--color-card-border);
+    background: var(--color-card);
+    padding: 24px 26px 18px;
+    transition:
+      border-color 0.3s,
+      translate 0.3s;
+  }
+  .result::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-pulse), #ff8a98);
+  }
+  .result:hover {
+    border-color: var(--color-ink-3);
+  }
+  .result-trace {
+    display: block;
+    width: 100%;
+    height: 24px;
+    margin-top: 14px;
+    color: var(--color-pulse);
+    opacity: 0.7;
+  }
+  .result-trace polyline {
+    stroke-dasharray: 1;
+  }
+
+  /* What I did: numbered steps on a rail */
+  .work-rail {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .work-rail::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    bottom: 20px;
+    inset-inline-start: 19px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--color-pulse), var(--color-divider));
+  }
+  .work-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .work-num {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--color-pulse);
+    background: var(--color-paper);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-pulse-text-light);
+    transition:
+      background-color 0.3s,
+      color 0.3s;
+  }
+  .work-card {
+    border-radius: 14px;
+    border: 1px solid var(--color-card-border);
+    background: var(--color-card);
+    padding: 16px 20px;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--color-ink-2);
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+  .work-step:hover .work-num {
+    background: var(--color-pulse);
+    color: #fff;
+  }
+  .work-step:hover .work-card {
+    border-color: var(--color-ink-3);
+    box-shadow: 0 16px 36px -24px rgb(17 17 17 / 0.4);
+  }
+
+  /* Next steps: still open, so dashed */
+  .next-card {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    height: 100%;
+    border-radius: 14px;
+    border: 1.5px dashed var(--color-ink-3);
+    padding: 16px 18px;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+  }
+  .next-ring {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 5px;
+    border-radius: 50%;
+    border: 2px solid var(--color-pulse);
+  }
+
+  /* Gallery */
+  .shot {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid var(--color-card-border);
+    background: var(--color-card);
+    transition: border-color 0.3s;
+  }
+  .shot:hover {
+    border-color: var(--color-ink-3);
+  }
+  .shot-zoom {
+    position: absolute;
+    top: 12px;
+    inset-inline-end: 12px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgb(17 17 17 / 0.75);
+    color: #fff;
+    opacity: 0;
+    transform: scale(0.8);
+    transition:
+      opacity 0.25s,
+      transform 0.25s;
+  }
+  .shot:hover .shot-zoom,
+  .shot:focus-visible .shot-zoom {
+    opacity: 1;
+    transform: none;
+  }
+  @media (hover: none) {
+    .shot-zoom {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Previous / next */
+  .pager {
+    display: block;
+    border-radius: 16px;
+    border: 1px solid var(--color-carbon-line);
+    background: rgb(255 255 255 / 0.03);
+    padding: 22px 24px;
+    color: var(--color-on-dark);
+    text-decoration: none;
+    transition:
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+  .pager:hover {
+    border-color: var(--color-pulse);
+    background: rgb(215 38 61 / 0.1);
+  }
+  .pager-arrow {
+    display: inline-block;
+    transition: transform 0.25s;
+  }
+  :global([dir='rtl']) .pager-arrow {
+    scale: -1 1;
+  }
+  .pager:hover .pager-arrow {
+    transform: translateX(5px);
+  }
+  .pager:hover .pager-arrow.is-prev {
+    transform: translateX(-5px);
+  }
+
+  /* Image viewer */
+  .lightbox {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 64px 16px 24px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+  }
+  .lightbox[open] {
+    display: grid;
+    place-items: center;
+  }
+  .lightbox::backdrop {
+    background: rgb(10 10 10 / 0.88);
+    backdrop-filter: blur(6px);
+  }
+  .lightbox-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: min(1100px, 100%);
+  }
+  .lightbox-img {
+    max-width: 100%;
+    max-height: calc(100dvh - 160px);
+    border-radius: 12px;
+    background: var(--color-card);
+    object-fit: contain;
+  }
+  .lightbox-cap {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--color-on-dark-2);
+  }
+  .lb-btn {
+    position: fixed;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    background: rgb(17 17 17 / 0.7);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+  .lb-btn:hover {
+    background: var(--color-pulse);
+    border-color: var(--color-pulse);
+  }
+  .lb-close {
+    top: 14px;
+    inset-inline-end: 14px;
+  }
+  .lb-prev,
+  .lb-next {
+    top: 50%;
+    margin-top: -23px;
+  }
+  .lb-prev {
+    inset-inline-start: 14px;
+  }
+  .lb-next {
+    inset-inline-end: 14px;
+  }
+  :global([dir='rtl']) .lb-arrow {
+    display: inline-block;
+    scale: -1 1;
+  }
+  .lightbox.is-single .lb-prev,
+  .lightbox.is-single .lb-next {
+    display: none;
+  }
+  @media (max-width: 639px) {
+    .lb-prev,
+    .lb-next {
+      top: auto;
+      bottom: 14px;
+      margin-top: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .scope-scan {
+      opacity: 1;
+      animation: scope-scan 3.6s linear infinite;
+    }
+    .rec-dot {
+      animation: rec-blink 1.4s steps(2, jump-none) infinite;
+    }
+    .result:hover {
+      translate: 0 -3px;
+    }
+    :global(.js) .result .result-trace polyline {
+      stroke-dashoffset: 1;
+    }
+    :global(.js) .result:global(.is-visible) .result-trace polyline {
+      transition: stroke-dashoffset 1.4s ease-out calc(var(--reveal-delay, 0ms) + 0.3s);
+      stroke-dashoffset: 0;
+    }
+    .lightbox[open] .lightbox-figure {
+      animation: lb-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+  }
+  @keyframes scope-scan {
+    from {
+      background-position: 0 100%;
+    }
+    to {
+      background-position: 0 -100%;
+    }
+  }
+  @keyframes rec-blink {
+    50% {
+      opacity: 0.2;
+    }
+  }
+  @keyframes lb-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  /* Markdown body */
   .prose-body :global(h2) {
     font-size: 28px;
     margin: 0 0 16px;

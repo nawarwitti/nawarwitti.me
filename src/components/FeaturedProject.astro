@@ -4,6 +4,7 @@
 import Placeholder from './Placeholder.astro';
 import StatusBadge from './StatusBadge.astro';
 import CircuitBackdrop from './CircuitBackdrop.astro';
+import SignalFlow from './SignalFlow.astro';
 import { projectUrl, type Locale, type Project, type Ui } from '../lib/content';
 
 interface Props {
@@ -83,21 +84,7 @@ const href = projectUrl(locale, project.slug);
   {p.chain.length > 0 && (
     <div class="relative border-t border-carbon-line bg-black/30 px-6 py-8 sm:px-10 lg:px-14">
       <p class="mb-5 font-mono text-[13px] text-pulse-text-dark">{ui.home.signalChainLabel}</p>
-      <ol class="flow" style={`--n:${p.chain.length}`}>
-        <span class="flow-line" aria-hidden="true">
-          <span class="flow-pulse"></span>
-        </span>
-        {p.chain.map((c, i) => (
-          <li
-            class:list={['flow-step chain-step', { 'is-last': i === p.chain.length - 1 }]}
-            style={`--i:${i}`}
-          >
-            <span class="flow-num">{String(i + 1).padStart(2, '0')}</span>
-            <span class="block text-[15px] font-semibold text-on-dark">{c.name}</span>
-            <span class="mt-1 block text-[13px] leading-snug text-on-dark-3">{c.role}</span>
-          </li>
-        ))}
-      </ol>
+      <SignalFlow chain={p.chain} />
       {p.chainNote && <p class="mt-5 font-mono text-xs text-on-dark-3">{p.chainNote}</p>}
     </div>
   )}
@@ -134,90 +121,6 @@ const href = projectUrl(locale, project.slug);
     opacity: 0;
   }
 
-  /* Signal chain as a flow: horizontal on wide screens, vertical on phones */
-  .flow {
-    position: relative;
-    display: grid;
-    gap: 12px;
-    padding-inline-start: 26px;
-  }
-  .flow-line {
-    position: absolute;
-    top: 6px;
-    bottom: 6px;
-    inset-inline-start: 6px;
-    width: 2px;
-    background: var(--color-carbon-line);
-    overflow: hidden;
-  }
-  .flow-pulse {
-    position: absolute;
-    left: -2px;
-    width: 6px;
-    height: 60px;
-    top: -60px;
-    border-radius: 3px;
-    background: linear-gradient(to bottom, transparent, #ff8a98);
-    box-shadow: 0 0 12px 2px rgb(240 69 90 / 0.8);
-    opacity: 0;
-  }
-  .flow-step {
-    position: relative;
-    border-radius: 10px;
-    border: 1px solid var(--color-carbon-line);
-    background: var(--color-carbon);
-    padding: 12px 14px;
-  }
-  .flow-step.is-last {
-    border-color: var(--color-pulse);
-  }
-  .flow-step::before {
-    content: '';
-    position: absolute;
-    top: 18px;
-    inset-inline-start: -25px;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    border: 2px solid var(--color-pulse);
-    background: var(--color-carbon);
-  }
-  .flow-num {
-    display: block;
-    margin-bottom: 4px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--color-pulse-text-dark);
-  }
-  @media (min-width: 1024px) {
-    .flow {
-      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-      padding-inline-start: 0;
-      padding-top: 26px;
-    }
-    .flow-line {
-      top: 6px;
-      bottom: auto;
-      inset-inline: 0;
-      width: auto;
-      height: 2px;
-    }
-    .flow-pulse {
-      top: -2px;
-      left: -80px;
-      width: 80px;
-      height: 6px;
-      background: linear-gradient(to right, transparent, #ff8a98);
-    }
-    :global([dir='rtl']) .flow-pulse {
-      transform: scaleX(-1);
-    }
-    .flow-step::before {
-      top: -25px;
-      inset-inline-start: 14px;
-    }
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     .scope-scan {
       opacity: 1;
@@ -225,10 +128,6 @@ const href = projectUrl(locale, project.slug);
     }
     .rec-dot {
       animation: rec-blink 1.4s steps(2, jump-none) infinite;
-    }
-    .flow-pulse {
-      opacity: 1;
-      animation: flow-down calc(var(--n) * 0.7s) linear infinite;
     }
     .stat {
       transition:
@@ -238,14 +137,6 @@ const href = projectUrl(locale, project.slug);
     .stat:hover {
       border-color: var(--color-pulse);
       transform: translateY(-3px);
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
-    .flow-pulse {
-      animation-name: flow-across;
-    }
-    :global([dir='rtl']) .flow-pulse {
-      animation-name: flow-across-rtl;
     }
   }
   @keyframes scope-scan {
@@ -259,30 +150,6 @@ const href = projectUrl(locale, project.slug);
   @keyframes rec-blink {
     50% {
       opacity: 0.2;
-    }
-  }
-  @keyframes flow-down {
-    from {
-      top: -60px;
-    }
-    to {
-      top: 100%;
-    }
-  }
-  @keyframes flow-across {
-    from {
-      left: -80px;
-    }
-    to {
-      left: 100%;
-    }
-  }
-  @keyframes flow-across-rtl {
-    from {
-      left: 100%;
-    }
-    to {
-      left: -80px;
     }
   }
 </style>

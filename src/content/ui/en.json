@@ -68,7 +68,16 @@
     "tools": "Tools and parts",
     "gallery": "Gallery",
     "nextSteps": "Next steps",
-    "dateLabel": "Date"
+    "dateLabel": "Date",
+    "onThisPage": "On this page",
+    "statusLabel": "Status",
+    "contextLabel": "Context",
+    "prevProject": "Previous project",
+    "nextProject": "Next project",
+    "openImage": "Open image",
+    "closeImage": "Close",
+    "prevImage": "Previous image",
+    "nextImage": "Next image"
   },
   "experience": {
     "metaTitle": "Experience — Nawar Witti",
