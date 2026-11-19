@@ -8,6 +8,7 @@ context: TÜBİTAK 2209-A supported research project & graduation project — Sa
 contextTags: [TÜBİTAK 2209-A, Graduation project]
 tags: [Biomedical, Analog, Embedded, BLE]
 featured: true
+lab: true
 order: 1
 cover:
   label: 'PCB concept (top view)'

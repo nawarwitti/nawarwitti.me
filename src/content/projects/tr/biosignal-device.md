@@ -8,6 +8,7 @@ context: TÜBİTAK 2209-A destekli araştırma projesi ve bitirme projesi — Sa
 contextTags: [TÜBİTAK 2209-A, Bitirme projesi]
 tags: [Biyomedikal, Analog, Gömülü, BLE]
 featured: true
+lab: true
 order: 1
 cover:
   label: 'PCB konsepti (üstten görünüm)'

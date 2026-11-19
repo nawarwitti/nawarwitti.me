@@ -27,6 +27,8 @@ const projects = defineCollection({
     contextTags: z.array(z.string()).default([]),
     tags: z.array(z.string()),
     featured: z.boolean().default(false),
+    // Show the interactive filter lab on this project page (biosignal front-end).
+    lab: z.boolean().default(false),
     order: z.number(),
     cover: image,
     problem: z.string().optional(),

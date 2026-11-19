@@ -143,5 +143,23 @@
     "heading": "Düz çizgi. Bu sayfa mevcut değil.",
     "link": "← Ana sayfaya dön",
     "hint": "Sinyali geri getirmek için fareyi ekranın üzerinde gezdirin."
+  },
+  "lab": {
+    "heading": "Filtreleri deneyin",
+    "intro": "Kaydırıcıları hareket ettirin ve ön ucun filtrelerinin sinyale ne yaptığını görün. Tasarım değerlerinden başlayın, sonra bir kesim frekansı yanlış olduğunda ne olduğunu deneyin.",
+    "signal": "Sinyal",
+    "ekg": "EKG",
+    "emg": "EMG",
+    "eog": "EOG",
+    "highpass": "Yüksek geçiren kesim",
+    "lowpass": "Alçak geçiren kesim",
+    "mains": "50 Hz şebeke gürültüsü",
+    "rld": "Sağ bacak sürücüsü (RLD)",
+    "raw": "Ham",
+    "filtered": "Filtrelenmiş",
+    "kept": "Korunan sinyal",
+    "reset": "Tasarım değerlerine dön",
+    "design": "tasarım",
+    "note": "Simüle edilmiş sinyaller, tarayıcınızda anlık hesaplanır. Ölçüm verisi değildir."
   }
 }

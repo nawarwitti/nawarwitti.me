@@ -1,0 +1,577 @@
+---
+// Interactive filter lab for the biosignal front-end: simulated EKG / EMG / EOG run through a
+// first-order high-pass and low-pass filter (the design's 0.08 Hz and ~600 Hz by default),
+// with optional 50 Hz mains noise that the right-leg drive (RLD) suppresses.
+// Everything is simulated in the browser; the page says so.
+import type { Ui } from '../lib/content';
+
+interface Props {
+  ui: Ui;
+  highpass?: number;
+  lowpass?: number;
+}
+const { ui, highpass = 0.08, lowpass = 600 } = Astro.props;
+const t = ui.lab;
+---
+
+<div
+  class="lab on-dark relative overflow-hidden rounded-[20px] bg-carbon text-on-dark"
+  data-lab
+  data-hp={highpass}
+  data-lp={lowpass}
+  data-reveal="zoom"
+>
+  <div class="grid lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div class="lab-controls">
+      <fieldset>
+        <legend class="lab-label">{t.signal}</legend>
+        <div class="seg">
+          {(['ekg', 'emg', 'eog'] as const).map((s, i) => (
+            <label>
+              <input type="radio" name="signal" value={s} checked={i === 0} />
+              <span>{t[s]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div>
+        <label class="lab-label flex justify-between gap-3" for="lab-hp">
+          {t.highpass}
+          <output class="text-on-dark" data-out="hp"></output>
+        </label>
+        <div class="range-wrap">
+          <input id="lab-hp" type="range" min="0" max="1000" step="1" data-range="hp" />
+          <span class="design-tick" data-tick="hp" title={`${t.design}: ${highpass} Hz`}></span>
+        </div>
+        <p class="lab-hint">
+          {t.design}: {highpass} Hz
+        </p>
+      </div>
+
+      <div>
+        <label class="lab-label flex justify-between gap-3" for="lab-lp">
+          {t.lowpass}
+          <output class="text-on-dark" data-out="lp"></output>
+        </label>
+        <div class="range-wrap">
+          <input id="lab-lp" type="range" min="0" max="1000" step="1" data-range="lp" />
+          <span class="design-tick" data-tick="lp" title={`${t.design}: ~${lowpass} Hz`}></span>
+        </div>
+        <p class="lab-hint">
+          {t.design}: ~{lowpass} Hz
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class="switch">
+          <input type="checkbox" data-check="mains" checked />
+          <span class="switch-ui" aria-hidden="true"></span>
+          {t.mains}
+        </label>
+        <label class="switch">
+          <input type="checkbox" data-check="rld" checked />
+          <span class="switch-ui" aria-hidden="true"></span>
+          {t.rld}
+        </label>
+      </div>
+
+      <button type="button" class="reset" data-reset>
+        {t.reset}
+      </button>
+    </div>
+
+    <div class="lab-screen">
+      <div class="flex flex-wrap items-center justify-between gap-3 font-mono text-[11.5px] text-on-dark-3">
+        <span class="flex items-center gap-4">
+          <span class="flex items-center gap-1.5">
+            <span class="key key-raw"></span>
+            {t.raw}
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="key key-out"></span>
+            {t.filtered}
+          </span>
+        </span>
+        <span data-window></span>
+      </div>
+      <canvas class="lab-canvas" aria-hidden="true"></canvas>
+      <div class="mt-4 flex items-center gap-4">
+        <p class="font-mono text-[12px] whitespace-nowrap text-on-dark-3">{t.kept}</p>
+        <div class="meter" aria-hidden="true">
+          <span data-meter></span>
+        </div>
+        <output
+          class="kept font-serif text-[26px] leading-none"
+          data-kept
+          aria-live="polite"
+        ></output>
+      </div>
+      <p class="mt-4 text-[12.5px] leading-relaxed text-on-dark-3">{t.note}</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Sig = 'ekg' | 'emg' | 'eog';
+  const FS = 4000; // samples per second
+  const HP_RANGE = [0.01, 10]; // Hz, log scale
+  const LP_RANGE = [20, 1500];
+
+  const toHz = (v: number, [a, b]: number[]) => a * Math.pow(b / a, v / 1000);
+  const toSlider = (hz: number, [a, b]: number[]) =>
+    Math.round((1000 * Math.log(hz / a)) / Math.log(b / a));
+  const fmtHz = (hz: number) =>
+    hz < 1 ? `${hz.toFixed(2)} Hz` : hz < 20 ? `${hz.toFixed(1)} Hz` : `${Math.round(hz)} Hz`;
+
+  // Small seeded random generator, so the noise looks the same every time.
+  const rng = (seed: number) => () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296 - 0.5;
+  };
+
+  // Clean physiological shape, and the extra disturbances, for one signal type.
+  function makeSignal(kind: Sig, seconds: number) {
+    const n = Math.round(seconds * FS);
+    const clean = new Float32Array(n);
+    const drift = new Float32Array(n); // electrode offset + slow wander
+    const hf = new Float32Array(n); // broadband noise
+    const r = rng(kind.length * 99991);
+    const g = (x: number, c: number, w: number, a: number) =>
+      a * Math.exp(-((x - c) ** 2) / (2 * w * w));
+
+    // EMG: many motor-unit tones between ~20 and ~350 Hz (most energy around 50–150 Hz)
+    const tones = Array.from({ length: 48 }, () => {
+      const u = r() + 0.5;
+      return { f: 20 + 330 * u * u, p: (r() + 0.5) * Math.PI * 2, a: 0.6 + r() };
+    });
+    const toneNorm = 1 / Math.sqrt(tones.length / 2);
+
+    // EOG: eye position steps every ~0.5 s
+    const eogLevels = [0, 0.9, -0.6, 0.4, -1, 0.7, 0, -0.5, 1, -0.2, 0.5, -0.8];
+
+    for (let i = 0; i < n; i++) {
+      const t = i / FS;
+      if (kind === 'ekg') {
+        const ph = (t % 0.833) / 0.833;
+        clean[i] =
+          g(ph, 0.18, 0.025, 0.12) -
+          g(ph, 0.3, 0.008, 0.15) +
+          g(ph, 0.33, 0.01, 1) -
+          g(ph, 0.36, 0.009, 0.28) +
+          g(ph, 0.6, 0.05, 0.25);
+      } else if (kind === 'emg') {
+        let v = 0;
+        for (const tone of tones) v += tone.a * Math.sin(2 * Math.PI * tone.f * t + tone.p);
+        const ph = (t % 0.6) / 0.6;
+        const env = 0.08 + Math.max(0, Math.sin(Math.PI * Math.min(1, ph / 0.5))) ** 2;
+        clean[i] = v * toneNorm * env * 0.9;
+      } else {
+        const k = Math.floor(t / 0.5);
+        const from = eogLevels[(k + eogLevels.length - 1) % eogLevels.length];
+        const to = eogLevels[k % eogLevels.length];
+        const s = Math.min(1, (t - k * 0.5) / 0.04);
+        clean[i] = from + (to - from) * (s * s * (3 - 2 * s));
+      }
+      drift[i] =
+        1.6 + 0.5 * Math.sin(2 * Math.PI * 0.21 * t) + 0.25 * Math.sin(2 * Math.PI * 0.53 * t + 1);
+      hf[i] = r() * (kind === 'emg' ? 0.05 : 0.08);
+    }
+    return { clean, drift, hf };
+  }
+
+  // First-order high-pass then low-pass, like an RC filter pair.
+  function filter(x: Float32Array, hp: number, lp: number) {
+    const y = new Float32Array(x.length);
+    const dt = 1 / FS;
+    const rcH = 1 / (2 * Math.PI * hp);
+    const a = rcH / (rcH + dt);
+    const rcL = 1 / (2 * Math.PI * lp);
+    const b = dt / (rcL + dt);
+    let prevX = x[0];
+    let prevH = 0;
+    let l = 0;
+    for (let i = 0; i < x.length; i++) {
+      const h = a * (prevH + x[i] - prevX);
+      prevX = x[i];
+      prevH = h;
+      l += b * (h - l);
+      y[i] = l;
+    }
+    return y;
+  }
+
+  const rms = (x: Float32Array, from: number) => {
+    let m = 0;
+    for (let i = from; i < x.length; i++) m += x[i];
+    m /= x.length - from;
+    let s = 0;
+    for (let i = from; i < x.length; i++) s += (x[i] - m) ** 2;
+    return Math.sqrt(s / (x.length - from));
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-lab]').forEach((root) => {
+    const canvas = root.querySelector<HTMLCanvasElement>('canvas')!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const design = { hp: Number(root.dataset.hp), lp: Number(root.dataset.lp) };
+    const hpIn = root.querySelector<HTMLInputElement>('[data-range="hp"]')!;
+    const lpIn = root.querySelector<HTMLInputElement>('[data-range="lp"]')!;
+    const mains = root.querySelector<HTMLInputElement>('[data-check="mains"]')!;
+    const rld = root.querySelector<HTMLInputElement>('[data-check="rld"]')!;
+    const out = (k: string) => root.querySelector<HTMLOutputElement>(`[data-out="${k}"]`)!;
+    const kept = root.querySelector<HTMLOutputElement>('[data-kept]')!;
+    const meter = root.querySelector<HTMLElement>('[data-meter]')!;
+    const windowLabel = root.querySelector<HTMLElement>('[data-window]')!;
+
+    // Design markers on the sliders
+    root
+      .querySelector<HTMLElement>('[data-tick="hp"]')!
+      .style.setProperty('--at', String(toSlider(design.hp, HP_RANGE) / 1000));
+    root
+      .querySelector<HTMLElement>('[data-tick="lp"]')!
+      .style.setProperty('--at', String(toSlider(design.lp, LP_RANGE) / 1000));
+
+    const reset = () => {
+      hpIn.value = String(toSlider(design.hp, HP_RANGE));
+      lpIn.value = String(toSlider(design.lp, LP_RANGE));
+      mains.checked = true;
+      rld.checked = true;
+    };
+    reset();
+
+    const cache = new Map<Sig, ReturnType<typeof makeSignal>>();
+    const PRE = 14; // seconds simulated before the visible window, so the filters settle
+    const SHOW: Record<Sig, number> = { ekg: 2.5, emg: 1.2, eog: 3 };
+
+    const draw = () => {
+      const kind = (root.querySelector<HTMLInputElement>('input[name="signal"]:checked')?.value ??
+        'ekg') as Sig;
+      const hp = toHz(Number(hpIn.value), HP_RANGE);
+      const lp = toHz(Number(lpIn.value), LP_RANGE);
+      out('hp').value = fmtHz(hp);
+      out('lp').value = fmtHz(lp);
+      rld.disabled = !mains.checked;
+
+      const show = SHOW[kind];
+      if (!cache.has(kind)) cache.set(kind, makeSignal(kind, PRE + show));
+      const { clean, drift, hf } = cache.get(kind)!;
+      const n = clean.length;
+      const mainsAmp = mains.checked ? (rld.checked ? 0.06 : 0.55) : 0;
+      const raw = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        raw[i] = clean[i] + drift[i] + hf[i] + mainsAmp * Math.sin((2 * Math.PI * 50 * i) / FS);
+      }
+      const y = filter(raw, hp, lp);
+      const start = n - Math.round(show * FS);
+
+      // How much of the real signal survives the filters
+      const ratio = Math.min(1, rms(filter(clean, hp, lp), start) / rms(clean, start));
+      const pct = Math.round(ratio * 100);
+      kept.value = `${pct}%`;
+      meter.style.setProperty('--v', String(ratio));
+      root.classList.toggle('is-bad', pct < 75);
+      windowLabel.textContent = `${show} s`;
+
+      // Draw: raw on top, filtered below, same scale
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = canvas.clientWidth;
+      const H = canvas.clientHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= W; x += 28) {
+        ctx.beginPath();
+        ctx.moveTo(x + 0.5, 0);
+        ctx.lineTo(x + 0.5, H);
+        ctx.stroke();
+      }
+      for (let yy = 0; yy <= H; yy += 28) {
+        ctx.beginPath();
+        ctx.moveTo(0, yy + 0.5);
+        ctx.lineTo(W, yy + 0.5);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.beginPath();
+      ctx.moveTo(0, H / 2 + 0.5);
+      ctx.lineTo(W, H / 2 + 0.5);
+      ctx.stroke();
+
+      const scale = H / 4 / (kind === 'eog' ? 1.3 : kind === 'emg' ? 1.6 : 1.15);
+      const lane = (
+        data: Float32Array,
+        centerY: number,
+        offset: number,
+        color: string,
+        glow: boolean,
+      ) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, centerY - H / 4, W, H / 2);
+        ctx.clip();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        if (glow) {
+          ctx.shadowColor = 'rgba(240,69,90,0.7)';
+          ctx.shadowBlur = 8;
+        }
+        ctx.beginPath();
+        const per = (n - start) / W;
+        for (let px = 0; px < W; px++) {
+          // min and max per pixel column, so fast detail isn't lost
+          const a = start + Math.floor(px * per);
+          const b = Math.min(n, start + Math.floor((px + 1) * per));
+          let lo = Infinity;
+          let hi = -Infinity;
+          for (let i = a; i < b; i++) {
+            const v = data[i] - offset;
+            if (v < lo) lo = v;
+            if (v > hi) hi = v;
+          }
+          if (px === 0) ctx.moveTo(px, centerY - hi * scale);
+          ctx.lineTo(px, centerY - hi * scale);
+          ctx.lineTo(px, centerY - lo * scale);
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
+      // Raw lane is centred on its own mean so the drift is visible but stays on screen
+      let mean = 0;
+      for (let i = start; i < n; i++) mean += raw[i];
+      mean /= n - start;
+      lane(raw, H / 4, mean, 'rgba(201,199,193,0.75)', false);
+      lane(y, (3 * H) / 4, 0, '#f0455a', true);
+    };
+
+    let queued = false;
+    const request = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        draw();
+      });
+    };
+    root.addEventListener('input', request);
+    root.querySelector('[data-reset]')?.addEventListener('click', () => {
+      reset();
+      request();
+    });
+    new ResizeObserver(request).observe(canvas);
+  });
+</script>
+
+<style>
+  .lab-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 24px;
+    border-bottom: 1px solid var(--color-carbon-line);
+    background: rgb(255 255 255 / 0.02);
+  }
+  @media (min-width: 1024px) {
+    .lab-controls {
+      border-bottom: 0;
+      border-inline-end: 1px solid var(--color-carbon-line);
+    }
+  }
+  .lab-label {
+    display: flex;
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-on-dark-3);
+  }
+  .lab-hint {
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-pulse-text-dark);
+  }
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--color-carbon-line);
+  }
+  .seg label {
+    position: relative;
+  }
+  .seg input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+  .seg span {
+    display: grid;
+    place-items: center;
+    min-height: 38px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-on-dark-3);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .seg input:checked + span {
+    background: var(--color-pulse);
+    color: #fff;
+  }
+  .seg input:focus-visible + span {
+    outline: 2px solid var(--color-on-dark);
+    outline-offset: 2px;
+  }
+
+  .range-wrap {
+    position: relative;
+  }
+  .range-wrap input {
+    width: 100%;
+    height: 28px;
+    accent-color: var(--color-pulse);
+    cursor: pointer;
+  }
+  .design-tick {
+    position: absolute;
+    top: -4px;
+    left: calc(8px + var(--at, 0) * (100% - 16px));
+    width: 2px;
+    height: 8px;
+    border-radius: 1px;
+    background: var(--color-pulse-text-dark);
+    pointer-events: none;
+  }
+
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    font-size: 14px;
+    color: var(--color-on-dark-2);
+    cursor: pointer;
+  }
+  .switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .switch-ui {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--color-carbon-line);
+    transition: background-color 0.2s;
+  }
+  .switch-ui::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    inset-inline-start: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--color-on-dark);
+    transition: transform 0.2s;
+  }
+  .switch input:checked + .switch-ui {
+    background: var(--color-pulse);
+  }
+  .switch input:checked + .switch-ui::after {
+    transform: translateX(18px);
+  }
+  :global([dir='rtl']) .switch input:checked + .switch-ui::after {
+    transform: translateX(-18px);
+  }
+  .switch input:focus-visible + .switch-ui {
+    outline: 2px solid var(--color-on-dark);
+    outline-offset: 2px;
+  }
+  .switch:has(input:disabled) {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .reset {
+    align-self: flex-start;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--color-outline-dark);
+    color: var(--color-on-dark);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .reset:hover {
+    border-color: var(--color-pulse);
+  }
+
+  .lab-screen {
+    min-width: 0;
+    padding: 24px;
+  }
+  .lab-canvas {
+    display: block;
+    width: 100%;
+    height: 300px;
+    margin-top: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--color-carbon-line);
+    background: #0b0b0b;
+  }
+  .key {
+    width: 14px;
+    height: 2px;
+    border-radius: 1px;
+  }
+  .key-raw {
+    background: #c9c7c1;
+  }
+  .key-out {
+    background: #f0455a;
+    box-shadow: 0 0 6px rgb(240 69 90 / 0.8);
+  }
+  .meter {
+    position: relative;
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-carbon-line);
+    overflow: hidden;
+  }
+  .meter span {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #3ecf72, #8be0a9);
+    transform-origin: left;
+    transform: scaleX(var(--v, 1));
+    transition:
+      transform 0.25s,
+      background 0.25s;
+  }
+  :global([dir='rtl']) .meter span {
+    transform-origin: right;
+  }
+  .lab.is-bad .meter span {
+    background: linear-gradient(90deg, var(--color-pulse), #ff8a98);
+  }
+  .kept {
+    min-width: 64px;
+    text-align: end;
+  }
+  .lab.is-bad .kept {
+    color: #ff8a98;
+  }
+</style>

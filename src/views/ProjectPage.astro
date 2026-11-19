@@ -8,6 +8,7 @@ import StatusBadge from '../components/StatusBadge.astro';
 import Tag from '../components/Tag.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import SignalFlow from '../components/SignalFlow.astro';
+import FilterLab from '../components/FilterLab.astro';
 import {
   getProjects,
   getUi,
@@ -38,6 +39,7 @@ const ideaLabel = [p.problem && ui.project.problem, p.approach && ui.project.app
 const sections = [
   (p.problem || p.approach) && { id: 'idea', label: ideaLabel },
   p.chain.length > 0 && { id: 'chain', label: ui.project.chain },
+  p.lab && { id: 'lab', label: ui.lab.heading },
   p.results.length > 0 && { id: 'results', label: resultsLabel },
   p.whatIDid.length > 0 && { id: 'work', label: ui.project.whatIDid },
   p.nextSteps.length > 0 && { id: 'next', label: ui.project.nextSteps },
@@ -202,6 +204,16 @@ const pager =
               )}
             </div>
           </div>
+        </section>
+      )}
+
+      {p.lab && (
+        <section id="lab" class="block-section" aria-labelledby="lab-h">
+          <SectionHeading id="lab-h" index={num('lab')} title={ui.lab.heading} />
+          <p class="-mt-4 mb-6 max-w-[680px] text-[16px] leading-relaxed text-ink-2">
+            {ui.lab.intro}
+          </p>
+          <FilterLab ui={ui} />
         </section>
       )}
 

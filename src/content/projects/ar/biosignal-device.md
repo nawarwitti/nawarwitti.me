@@ -14,6 +14,7 @@ tags:
   - أنظمة مدمجة
   - BLE
 featured: true
+lab: true
 order: 1
 cover:
   label: 'تصوّر مبدئي للوحة PCB (منظر علوي)'

@@ -143,5 +143,23 @@
     "tr": "tr_TR",
     "ar": "ar_AR"
   },
-  "personJobTitle": "Electrical & Electronics Engineer"
+  "personJobTitle": "Electrical & Electronics Engineer",
+  "lab": {
+    "heading": "Try the filters",
+    "intro": "Move the sliders and watch what the front-end's filters do to the signal. Start from the design values, then try what happens when a cutoff is wrong.",
+    "signal": "Signal",
+    "ekg": "EKG",
+    "emg": "EMG",
+    "eog": "EOG",
+    "highpass": "High-pass cutoff",
+    "lowpass": "Low-pass cutoff",
+    "mains": "50 Hz mains noise",
+    "rld": "Right-leg drive (RLD)",
+    "raw": "Raw",
+    "filtered": "Filtered",
+    "kept": "Signal kept",
+    "reset": "Reset to design values",
+    "design": "design",
+    "note": "Simulated signals, computed live in your browser. Not measurement data."
+  }
 }
