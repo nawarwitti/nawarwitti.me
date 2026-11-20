@@ -2,10 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import FeaturedProject from '../components/FeaturedProject.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import SkillMarquee from '../components/SkillMarquee.astro';
-import SkillGroup from '../components/SkillGroup.astro';
+import SkillBoard from '../components/SkillBoard.astro';
+import SignalTape from '../components/SignalTape.astro';
+import SectionEdge from '../components/SectionEdge.astro';
+import LabRail from '../components/LabRail.astro';
 import ContactCTA from '../components/ContactCTA.astro';
 import CircuitBackdrop from '../components/CircuitBackdrop.astro';
 import {
@@ -14,6 +15,8 @@ import {
   getProjects,
   getSkills,
   companyDates,
+  isCurrentJob,
+  jobAnchor,
   getUi,
   localePath,
   type Locale,
@@ -30,7 +33,7 @@ const experience = await getExperience(locale);
 const skills = await getSkills(locale);
 
 const featured = projects.find((p) => p.data.featured) ?? projects[0];
-const selected = projects.filter((p) => p.slug !== featured.slug).slice(0, 4);
+const others = projects.filter((p) => p.slug !== featured.slug);
 ---
 
 <BaseLayout title={ui.home.metaTitle} description={ui.home.metaDescription} locale={locale}>
@@ -47,75 +50,91 @@ const selected = projects.filter((p) => p.slug !== featured.slug).slice(0, 4);
     <FeaturedProject ui={ui} locale={locale} project={featured} />
   </section>
 
-  <!-- 02 — More from the lab: bento grid on a white band with a dot grid -->
-  <section
-    id="projects"
-    class="lab-band relative mt-24 border-y border-card-border py-20 sm:mt-28 sm:py-24"
-  >
-    <div class="container-page">
+  <!-- 02 — More from the lab: a strip of big cards you swipe through, on a dotted band
+       whose top and bottom edges are cut like a heartbeat -->
+  <section id="projects" class="lab-band relative mt-20 sm:mt-24" aria-labelledby="lab-h">
+    <SectionEdge from="var(--color-paper)" to="transparent" />
+    <div class="container-page pt-8 sm:pt-12">
       <SectionHeading
+        id="lab-h"
         index="02"
         title={ui.home.selectedHeading}
         link={{ href: localePath(locale, '/projects/'), label: ui.home.allProjectsLink }}
       />
-      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
-        {selected.map((p, i) => (
-          <ProjectCard
-            ui={ui}
-            locale={locale}
-            project={p}
-            variant={i === 0 ? 'large' : i === 3 ? 'wide' : 'default'}
-            class={i === 0 ? 'sm:col-span-2 lg:row-span-2' : i === 3 ? 'sm:col-span-2' : undefined}
-          />
-        ))}
-      </div>
     </div>
+    <LabRail ui={ui} locale={locale} projects={others} labelledby="lab-h" />
+    <SectionEdge from="var(--color-paper)" to="transparent" flip class="mt-10 sm:mt-14" />
   </section>
 
-  <!-- 03 — Experience: sticky heading on one side, a rail that fills as you scroll -->
-  <section id="experience" class="container-page py-24 sm:py-28">
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-16">
-      <div class="lg:sticky lg:top-32 lg:self-start">
-        <SectionHeading
-          index="03"
-          title={ui.home.experienceHeading}
-          link={{ href: localePath(locale, '/experience/'), label: ui.home.experienceLink }}
-        />
-      </div>
-      <ol class="exp-rail">
-        {experience.slice(0, 4).map((job, i) => (
-          <li class="exp-item" data-reveal={i % 2 === 0 ? 'right' : 'left'}>
-            <span class="exp-node" aria-hidden="true"></span>
-            <div class="exp-card">
-              <p class="font-mono text-[13px] text-pulse-text-light">{companyDates(job.roles)}</p>
-              <h3 class="mt-2 text-[24px] leading-tight">{job.company}</h3>
-              <p class="mt-1 font-semibold text-ink">{job.roles[0].role}</p>
-              <p class="mt-3 text-[15.5px] leading-relaxed text-ink-2">{job.summary}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
+  <!-- 03 — Experience: a big index of companies; each row opens on hover and links to the
+       company on the experience page -->
+  <section
+    id="experience"
+    class="container-page pt-16 pb-28 sm:pt-20 sm:pb-32"
+    aria-labelledby="xp-h"
+  >
+    <SectionHeading
+      id="xp-h"
+      index="03"
+      title={ui.home.experienceHeading}
+      link={{ href: localePath(locale, '/experience/'), label: ui.home.experienceLink }}
+    />
+    <ol class="xp-index">
+      {experience.map((job, i) => (
+        <li class="xp-row" data-reveal style={`--d:${i * 70}ms`}>
+          <a
+            href={`${localePath(locale, '/experience/')}#${jobAnchor(job.company, i)}`}
+            class="xp-link"
+          >
+            <span class="xp-fill" aria-hidden="true"></span>
+            <span class="xp-no font-mono" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span class="xp-main">
+              <span class="xp-company">
+                {job.company}
+                {isCurrentJob(job.roles) && (
+                  <span class="xp-now font-mono">
+                    <span class="xp-now-dot" aria-hidden="true"></span>
+                    {ui.home.nowLabel}
+                  </span>
+                )}
+              </span>
+              <span class="xp-role">{job.roles[0].role}</span>
+            </span>
+            <span class="xp-meta font-mono">
+              <span>{companyDates(job.roles)}</span>
+              <span>{job.location}</span>
+            </span>
+            <span class="xp-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M5 12h14M13 6l6 6-6 6"></path>
+              </svg>
+            </span>
+            <span class="xp-more">
+              <span class="xp-more-in">{job.summary}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
   </section>
 
-  <!-- 04 — Skills: dark band with two sliding rows, then the two groups -->
+  <!-- 04 — Skills: dark band, two channels like a scope's inputs -->
   <section
     id="skills"
     aria-labelledby="skills-h"
-    class="on-dark relative isolate overflow-hidden bg-carbon py-24 text-on-dark"
+    class="on-dark relative isolate overflow-hidden bg-carbon pb-32 text-on-dark"
   >
     <CircuitBackdrop variant="band" />
-    <div class="container-page relative">
+    <SectionEdge from="var(--color-paper)" to="transparent" class="relative z-[1]" />
+    <div class="container-page relative pt-10 sm:pt-14">
       <SectionHeading id="skills-h" index="04" title={ui.home.skillsHeading} tone="dark" />
-    </div>
-    <div class="relative">
-      <SkillMarquee rows={[skills.engineering.items, skills.business.items]} />
-    </div>
-    <div class="container-page relative mt-16 grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-14">
-      <SkillGroup group={skills.engineering} headingLevel="h3" />
-      <SkillGroup group={skills.business} headingLevel="h3" />
+      <SkillBoard groups={[skills.engineering, skills.business]} />
     </div>
   </section>
+
+  <SignalTape items={[...skills.engineering.items, ...skills.business.items]} />
 
   <ContactCTA ui={ui} profile={profile} />
 </BaseLayout>
@@ -131,84 +150,237 @@ const selected = projects.filter((p) => p.slug !== featured.slug).slice(0, 4);
     --dot: rgb(255 255 255 / 0.06);
   }
 
-  /* Experience rail: grey line, red fill grows as the section scrolls by */
-  .exp-rail {
+  /* ---------- 03 Experience index ---------- */
+  .xp-index {
+    border-top: 1px solid var(--color-ink);
+  }
+  .xp-row {
+    border-bottom: 1px solid var(--color-divider);
+    transition-delay: var(--d);
+  }
+  .xp-link {
     position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: center;
+    padding: 24px 6px;
+    color: var(--color-ink);
+    text-decoration: none;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  @media (min-width: 768px) {
+    .xp-link {
+      grid-template-columns: 64px minmax(0, 1fr) minmax(170px, auto) 52px;
+      column-gap: 18px;
+      padding: 30px 16px;
+    }
+  }
+  /* dark fill that sweeps in from the reading start on hover */
+  .xp-fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-carbon);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  :global([dir='rtl']) .xp-fill {
+    transform-origin: right;
+  }
+  .xp-no {
+    align-self: start;
+    padding-top: 12px;
+    font-size: 13px;
+    color: var(--color-pulse-text-light);
+    transition: color 0.4s;
+  }
+  .xp-main {
     display: flex;
     flex-direction: column;
-    gap: 22px;
-    padding-inline-start: 34px;
+    gap: 6px;
+    min-width: 0;
   }
-  .exp-rail {
-    view-timeline: --rail block;
+  .xp-company {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    font-family: var(--font-serif);
+    font-size: clamp(28px, 4.6vw, 50px);
+    line-height: 1.06;
+    transition:
+      translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+      color 0.4s;
   }
-  .exp-rail::before,
-  .exp-rail::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    inset-inline-start: 8px;
-    width: 2px;
-    background: var(--color-divider);
+  .xp-role {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--color-ink-2);
+    transition: color 0.4s;
   }
-  .exp-rail::after {
-    background: linear-gradient(to bottom, var(--color-pulse), #ff8a98);
-    box-shadow: 0 0 10px rgb(215 38 61 / 0.5);
-    transform-origin: top;
+  .xp-now {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-radius: 999px;
+    border: 1px solid rgb(215 38 61 / 0.35);
+    background: var(--color-pulse-tint);
+    padding: 5px 10px;
+    font-size: 12px;
+    line-height: 1;
+    color: var(--color-pulse-text-light);
+    transition:
+      background-color 0.4s,
+      color 0.4s;
   }
-  .exp-item {
-    position: relative;
-  }
-  .exp-node {
-    position: absolute;
-    top: 26px;
-    inset-inline-start: -33px;
-    width: 18px;
-    height: 18px;
+  .xp-now-dot {
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    border: 2px solid var(--color-pulse);
-    background: var(--color-paper);
-    box-shadow: 0 0 0 5px var(--color-paper);
-    transition:
-      background-color 0.3s,
-      box-shadow 0.3s;
-  }
-  .exp-card {
-    border-radius: 14px;
-    border: 1px solid var(--color-card-border);
-    background: var(--color-card);
-    padding: 22px 24px;
-    transition:
-      border-color 0.3s,
-      box-shadow 0.3s,
-      transform 0.3s;
-  }
-  .exp-item:hover .exp-card {
-    border-color: var(--color-ink-3);
-    box-shadow: 0 18px 40px -24px rgb(17 17 17 / 0.4);
-  }
-  .exp-item:hover .exp-node {
     background: var(--color-pulse);
-    box-shadow:
-      0 0 0 5px var(--color-paper),
-      0 0 0 9px rgb(215 38 61 / 0.2);
+    animation: now-blink 1.6s ease-in-out infinite;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .exp-rail::after {
-        animation: rail-fill linear both;
-        animation-timeline: --rail;
-        animation-range: entry 20% cover 65%;
-      }
+  .xp-meta {
+    grid-column: 2 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--color-ink-3);
+    transition: color 0.4s;
+  }
+  @media (min-width: 768px) {
+    .xp-meta {
+      grid-column: auto;
+      flex-direction: column;
+      align-items: flex-end;
+      margin-top: 0;
+      text-align: end;
     }
   }
-  @keyframes rail-fill {
-    from {
-      transform: scaleY(0);
+  .xp-arrow {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    .xp-arrow {
+      display: grid;
+      place-items: center;
+      justify-self: end;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid var(--color-divider);
+      transition:
+        background-color 0.4s,
+        border-color 0.4s,
+        color 0.4s,
+        rotate 0.5s;
     }
-    to {
-      transform: scaleY(1);
+  }
+  .xp-arrow svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  :global([dir='rtl']) .xp-arrow svg {
+    transform: scaleX(-1);
+  }
+  /* the summary: always shown on touch screens, opens on hover with a mouse */
+  .xp-more {
+    grid-column: 2 / -1;
+    display: grid;
+    grid-template-rows: 1fr;
+    color: var(--color-ink-2);
+    transition:
+      grid-template-rows 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+      color 0.4s;
+  }
+  .xp-more-in {
+    overflow: hidden;
+    max-width: 64ch;
+    padding-top: 12px;
+    font-size: 15.5px;
+    line-height: 1.6;
+  }
+  @media (hover: hover) and (min-width: 768px) {
+    .xp-more {
+      grid-template-rows: 0fr;
+    }
+    .xp-more-in {
+      padding-top: 0;
+      transition: padding 0.5s;
+    }
+    .xp-link:hover .xp-more,
+    .xp-link:focus-visible .xp-more {
+      grid-template-rows: 1fr;
+    }
+    .xp-link:hover .xp-more-in,
+    .xp-link:focus-visible .xp-more-in {
+      padding-top: 14px;
+    }
+    .xp-link:hover .xp-fill,
+    .xp-link:focus-visible .xp-fill {
+      transform: scaleX(1);
+    }
+    .xp-link:hover .xp-company,
+    .xp-link:focus-visible .xp-company {
+      translate: 14px 0;
+      color: var(--color-on-dark);
+    }
+    :global([dir='rtl']) .xp-link:hover .xp-company,
+    :global([dir='rtl']) .xp-link:focus-visible .xp-company {
+      translate: -14px 0;
+    }
+    .xp-link:hover .xp-role,
+    .xp-link:focus-visible .xp-role,
+    .xp-link:hover .xp-more,
+    .xp-link:focus-visible .xp-more {
+      color: var(--color-on-dark-2);
+    }
+    .xp-link:hover .xp-meta,
+    .xp-link:focus-visible .xp-meta {
+      color: var(--color-on-dark-3);
+    }
+    .xp-link:hover .xp-no,
+    .xp-link:focus-visible .xp-no {
+      color: var(--color-pulse-text-dark);
+    }
+    .xp-link:hover .xp-arrow,
+    .xp-link:focus-visible .xp-arrow {
+      background: var(--color-pulse);
+      border-color: var(--color-pulse);
+      color: #fff;
+      rotate: -45deg;
+    }
+    :global([dir='rtl']) .xp-link:hover .xp-arrow,
+    :global([dir='rtl']) .xp-link:focus-visible .xp-arrow {
+      rotate: 45deg;
+    }
+    .xp-link:hover .xp-now,
+    .xp-link:focus-visible .xp-now {
+      background: rgb(215 38 61 / 0.18);
+      color: var(--color-pulse-text-dark);
+    }
+  }
+  .xp-link:focus-visible {
+    outline-offset: -2px;
+  }
+  @keyframes now-blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .xp-now-dot {
+      animation: none;
     }
   }
 </style>

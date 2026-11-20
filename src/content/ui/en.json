@@ -39,7 +39,10 @@
     "allProjectsLink": "See all projects →",
     "experienceHeading": "Experience",
     "experienceLink": "Full experience →",
-    "skillsHeading": "Skills"
+    "skillsHeading": "Skills",
+    "labPrev": "Previous projects",
+    "labNext": "Next projects",
+    "nowLabel": "Now"
   },
   "contact": {
     "heading": "Let’s build something.",

@@ -10,6 +10,7 @@ import {
   getProfile,
   getProjects,
   getUi,
+  jobAnchor,
   type Locale,
 } from '../lib/content';
 
@@ -22,15 +23,9 @@ const profile = await getProfile(locale);
 const experience = await getExperience(locale);
 const projects = await getProjects(locale);
 
-const slugify = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^\p{L}\p{N}]+/gu, '-')
-    .replace(/^-|-$/g, '');
 const jobs = experience.map((job, i) => ({
   ...job,
-  id: `job-${slugify(job.company) || i + 1}`,
+  id: jobAnchor(job.company, i),
   // Related project links, with the project's cover when the link points to one.
   related: job.links.map((l) => {
     const slug = l.href.replace(/\/$/, '').split('/').pop();

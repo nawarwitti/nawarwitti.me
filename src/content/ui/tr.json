@@ -50,7 +50,10 @@
     "allProjectsLink": "Tüm projeler →",
     "experienceHeading": "Deneyim",
     "experienceLink": "Tüm deneyim →",
-    "skillsHeading": "Yetkinlikler"
+    "skillsHeading": "Yetkinlikler",
+    "labPrev": "Önceki projeler",
+    "labNext": "Sonraki projeler",
+    "nowLabel": "Şu an"
   },
   "contact": {
     "heading": "Birlikte bir şeyler üretelim.",

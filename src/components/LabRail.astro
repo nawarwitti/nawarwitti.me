@@ -1,0 +1,517 @@
+---
+// "More from the lab" on the home page: a horizontal strip of big project cards.
+// Scroll, swipe, drag with the mouse or use the arrow buttons; a counter and a bar show where
+// you are. Cards grow into place as they reach the middle (scroll-driven, where supported).
+// Without JS it is still a normal horizontally scrollable list.
+import Placeholder from './Placeholder.astro';
+import StatusBadge from './StatusBadge.astro';
+import { localePath, projectUrl, type Locale, type Project, type Ui } from '../lib/content';
+
+interface Props {
+  ui: Ui;
+  locale: Locale;
+  projects: Project[];
+  labelledby: string;
+}
+const { ui, locale, projects, labelledby } = Astro.props;
+const total = projects.length + 1;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<div class="lab" data-lab>
+  <div class="container-page lab-controls">
+    <p class="lab-count font-mono" aria-hidden="true">
+      <span data-lab-now>01</span>
+      <span class="lab-count-sep"></span>
+      <span>{pad(total)}</span>
+    </p>
+    <div class="lab-bar" aria-hidden="true">
+      <span data-lab-bar></span>
+    </div>
+    <div class="flex gap-2">
+      <button type="button" class="lab-btn" data-lab-step="-1" aria-label={ui.home.labPrev}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7"></path>
+        </svg>
+      </button>
+      <button type="button" class="lab-btn" data-lab-step="1" aria-label={ui.home.labNext}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 5l7 7-7 7"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <ol class="lab-track" data-lab-track aria-labelledby={labelledby} tabindex="0">
+    {projects.map((project, i) => {
+      const p = project.data;
+      return (
+        <li class="lab-slide">
+          <article class="lab-card group">
+            <div class="lab-media">
+              <Placeholder
+                label={p.cover.label}
+                src={p.cover.src}
+                alt={p.cover.alt}
+                fit={p.cover.fit}
+                width={560}
+                height={380}
+                sizes="(min-width: 1024px) 460px, 82vw"
+                class="lab-img h-full w-full border-0"
+              />
+              <span class="lab-num font-mono" aria-hidden="true">
+                {pad(i + 1)}
+              </span>
+            </div>
+            <div class="lab-body">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <p class="font-mono text-xs text-pulse-text-light">{p.tags[0]}</p>
+                <StatusBadge status={p.status} label={ui.projects.status[p.status]} />
+              </div>
+              <h3 class="mt-3 text-[22px] leading-[1.22] sm:text-[24px]">
+                <a href={projectUrl(locale, project.slug)} class="lab-link" draggable="false">
+                  {p.title}
+                </a>
+              </h3>
+              <p class="mt-2.5 text-[15px] leading-[1.55] text-ink-2">{p.summary}</p>
+              <span class="lab-go" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+              </span>
+            </div>
+          </article>
+        </li>
+      );
+    })}
+    <li class="lab-slide lab-slide-end">
+      <a href={localePath(locale, '/projects/')} class="lab-end" draggable="false">
+        <span class="lab-end-count font-mono">{pad(projects.length + 1)}+</span>
+        <span class="lab-end-title">{ui.home.allProjectsLink.replace(/\s*[→←]\s*$/, '')}</span>
+        <span class="lab-end-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 12h14M13 6l6 6-6 6"></path>
+          </svg>
+        </span>
+      </a>
+    </li>
+  </ol>
+</div>
+
+<script>
+  function initLab(root: HTMLElement) {
+    const track = root.querySelector<HTMLElement>('[data-lab-track]')!;
+    const now = root.querySelector<HTMLElement>('[data-lab-now]')!;
+    const bar = root.querySelector<HTMLElement>('[data-lab-bar]')!;
+    const slides = [...track.children] as HTMLElement[];
+    const rtl = getComputedStyle(track).direction === 'rtl';
+    const dir = rtl ? -1 : 1;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-lab-step]')];
+
+    const stepSize = () =>
+      slides[0].getBoundingClientRect().width +
+      parseFloat(getComputedStyle(track).columnGap || '0');
+
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const pos = Math.abs(track.scrollLeft);
+      const progress = max > 0 ? pos / max : 1;
+      bar.style.transform = `scaleX(${Math.max(0.04, progress)})`;
+      const index = Math.min(slides.length, Math.round(pos / stepSize()) + 1);
+      now.textContent = String(progress > 0.98 ? slides.length : index).padStart(2, '0');
+      buttons[0].disabled = pos < 4;
+      buttons[1].disabled = pos > max - 4;
+    };
+
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        track.scrollBy({ left: Number(b.dataset.labStep) * dir * stepSize(), behavior: 'smooth' });
+      }),
+    );
+
+    // Mouse drag (touch already scrolls natively). A drag never counts as a click on a link.
+    let startX = 0;
+    let startScroll = 0;
+    let dragging = false;
+    let moved = false;
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startScroll = track.scrollLeft;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 6) {
+        moved = true;
+        track.classList.add('is-dragging');
+      }
+      if (moved) track.scrollLeft = startScroll - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved) return;
+      track.classList.remove('is-dragging');
+      // let scroll-snap settle on the nearest card
+      const snap = Math.round(Math.abs(track.scrollLeft) / stepSize()) * stepSize() * dir;
+      track.scrollTo({ left: snap, behavior: 'smooth' });
+    });
+    track.addEventListener(
+      'click',
+      (e) => {
+        if (moved) {
+          e.preventDefault();
+          e.stopPropagation();
+          moved = false;
+        }
+      },
+      true,
+    );
+
+    track.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (e.target !== track) return;
+      e.preventDefault();
+      track.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * stepSize(), behavior: 'smooth' });
+    });
+
+    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    new ResizeObserver(update).observe(track);
+    root.classList.add('is-ready');
+    update();
+  }
+  document.querySelectorAll<HTMLElement>('[data-lab]').forEach(initLab);
+</script>
+
+<style>
+  .lab {
+    --gutter: max(16px, calc((100vw - 1200px) / 2 + 24px));
+  }
+  @media (max-width: 639px) {
+    .lab {
+      --gutter: 16px;
+    }
+  }
+
+  /* ---------- controls ---------- */
+  .lab-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 26px;
+  }
+  .lab-count {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--color-ink-3);
+  }
+  .lab-count [data-lab-now] {
+    color: var(--color-ink);
+    font-size: 15px;
+    font-weight: 600;
+    min-width: 2ch;
+  }
+  .lab-count-sep {
+    width: 18px;
+    height: 1px;
+    background: currentColor;
+  }
+  .lab-bar {
+    position: relative;
+    flex: 1;
+    height: 2px;
+    background: var(--color-divider);
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .lab-bar span {
+    position: absolute;
+    inset: 0;
+    background: var(--color-pulse);
+    transform: scaleX(0.04);
+    transform-origin: left;
+    transition: transform 0.25s ease-out;
+  }
+  :global([dir='rtl']) .lab-bar span {
+    transform-origin: right;
+  }
+  .lab-btn {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid var(--color-card-border);
+    background: var(--color-card);
+    color: var(--color-ink);
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s,
+      opacity 0.2s,
+      scale 0.2s;
+  }
+  .lab-btn:hover:not(:disabled) {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .lab-btn:active:not(:disabled) {
+    scale: 0.92;
+  }
+  .lab-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .lab-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  :global([dir='rtl']) .lab-btn svg,
+  :global([dir='rtl']) .lab-go svg,
+  :global([dir='rtl']) .lab-end-arrow svg {
+    transform: scaleX(-1);
+  }
+  :global(html:not(.js)) .lab-controls {
+    display: none;
+  }
+
+  /* ---------- track ---------- */
+  .lab-track {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    padding: 6px var(--gutter) 28px;
+    scrollbar-width: none;
+  }
+  .lab-track::-webkit-scrollbar {
+    display: none;
+  }
+  .lab-track:focus-visible {
+    outline-offset: -4px;
+  }
+  .lab-track.is-dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+    user-select: none;
+  }
+  .lab-track.is-dragging * {
+    pointer-events: none;
+  }
+  @media (pointer: fine) {
+    .lab-track {
+      cursor: grab;
+    }
+  }
+  .lab-slide {
+    flex: 0 0 min(82vw, 440px);
+    scroll-snap-align: start;
+    display: flex;
+  }
+  @media (min-width: 1024px) {
+    .lab-slide {
+      flex-basis: 440px;
+    }
+  }
+
+  /* ---------- card ---------- */
+  .lab-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border-radius: 18px;
+    border: 1px solid var(--color-card-border);
+    background: var(--color-card);
+    overflow: hidden;
+    transition:
+      translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.35s,
+      border-color 0.35s;
+  }
+  .lab-card:hover,
+  .lab-card:focus-within {
+    translate: 0 -6px;
+    border-color: var(--color-ink-3);
+    box-shadow: 0 26px 50px -30px rgb(17 17 17 / 0.5);
+  }
+  .lab-media {
+    position: relative;
+    aspect-ratio: 16 / 11;
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-card-border);
+    background: var(--color-paper);
+  }
+  .lab-media :global(.lab-img) {
+    transition: scale 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .lab-card:hover .lab-media :global(.lab-img) {
+    scale: 1.06;
+  }
+  /* big outlined number in the corner of the photo */
+  .lab-num {
+    position: absolute;
+    inset-inline-start: 14px;
+    bottom: 10px;
+    font-size: 54px;
+    font-weight: 700;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.95);
+    text-shadow: 0 2px 18px rgb(0 0 0 / 0.35);
+    transition: color 0.35s;
+  }
+  .lab-card:hover .lab-num {
+    color: var(--color-pulse);
+    -webkit-text-stroke-color: var(--color-pulse);
+  }
+  .lab-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 20px 22px 64px;
+  }
+  .lab-link {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .lab-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+  .lab-go {
+    position: absolute;
+    inset-inline-end: 18px;
+    bottom: 18px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--color-card-border);
+    color: var(--color-ink);
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      border-color 0.3s,
+      rotate 0.4s;
+  }
+  .lab-go svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .lab-card:hover .lab-go {
+    background: var(--color-pulse);
+    border-color: var(--color-pulse);
+    color: #fff;
+    rotate: -45deg;
+  }
+  :global([dir='rtl']) .lab-card:hover .lab-go {
+    rotate: 45deg;
+  }
+
+  /* ---------- last card: link to the projects page ---------- */
+  .lab-end {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 320px;
+    padding: 28px;
+    border-radius: 18px;
+    background: var(--color-carbon);
+    color: var(--color-on-dark);
+    text-decoration: none;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .lab-end::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(circle at 80% 20%, rgb(215 38 61 / 0.55), transparent 55%),
+      radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.08) 1px, transparent 0) 0 0 / 18px 18px;
+    transition: scale 0.6s;
+  }
+  .lab-end:hover::before {
+    scale: 1.15;
+  }
+  .lab-end-count {
+    font-size: 14px;
+    color: var(--color-pulse-text-dark);
+  }
+  .lab-end-title {
+    font-family: var(--font-serif);
+    font-size: clamp(30px, 3.4vw, 40px);
+    line-height: 1.08;
+  }
+  .lab-end-arrow {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--color-pulse);
+    color: #fff;
+    transition: scale 0.3s;
+  }
+  .lab-end:hover .lab-end-arrow {
+    scale: 1.12;
+  }
+  .lab-end-arrow svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- cards settle into place as they scroll in from the side ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .lab-slide {
+        animation: lab-in linear both;
+        animation-timeline: view(inline);
+        animation-range: entry 0% entry 90%;
+      }
+    }
+  }
+  @keyframes lab-in {
+    from {
+      opacity: 0.35;
+      scale: 0.9;
+      rotate: 0 0 1 2deg;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+      rotate: 0 0 1 0deg;
+    }
+  }
+</style>
