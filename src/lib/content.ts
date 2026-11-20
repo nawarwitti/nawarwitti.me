@@ -76,21 +76,6 @@ export function isRtl(locale: Locale) {
 }
 
 /** Spans from the oldest start to the newest end of a company's roles, e.g. "Jan 2017 – Present". */
-/** Anchor id of a company on the experience page (also used for links from the home page). */
-export function jobAnchor(company: string, index: number) {
-  const slug = company
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^\p{L}\p{N}]+/gu, '-')
-    .replace(/^-|-$/g, '');
-  return `job-${slug || index + 1}`;
-}
-
-/** True when the latest role of a job has no end date ("Present" in every language). */
-export function isCurrentJob(roles: { dates: string }[]) {
-  return /present|günümüz|حتى الآن/i.test(roles[0]?.dates ?? '');
-}
-
 export function companyDates(roles: { dates: string }[]) {
   if (roles.length === 1) return roles[0].dates;
   const newestEnd = roles[0].dates.split('–')[1]?.trim() ?? '';
