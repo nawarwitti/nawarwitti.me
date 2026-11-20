@@ -10,7 +10,7 @@ tags:
 order: 3
 cover:
   label: 'وحدة HKS-DC028'
-  src: /projects/gp-tech/hks-dc028.jpg
+  src: /projects/gp-tech/hks-dc028.webp
   alt: 'وحدة الفولتميتر/الأمبيرميتر HKS-DC028، جهة اللوحة الإلكترونية'
 whatIDid:
   - 'حلّلت وحدة فولتميتر/أمبيرميتر تجارية (HKS-DC028) بالهندسة العكسية: حدّدت المتحكّم الصغري والمقاومات والمكثّفات والمضخّم العملياتي ومنظّم الجهد.'
@@ -18,10 +18,10 @@ whatIDid:
 tools: [HKS-DC028, Proteus]
 gallery:
   - label: 'وحدة الفولتميتر/الأمبيرميتر HKS-DC028'
-    src: /projects/gp-tech/hks-dc028.jpg
+    src: /projects/gp-tech/hks-dc028.webp
     alt: 'وحدة الفولتميتر/الأمبيرميتر HKS-DC028، جهة اللوحة الإلكترونية'
   - label: 'مخططها بعد إعادة رسمه في Proteus'
-    src: /projects/gp-tech/hks-dc028-schematic.png
+    src: /projects/gp-tech/hks-dc028-schematic.webp
     alt: 'مخطط وحدة HKS-DC028 بعد إعادة رسمه في Proteus'
     fit: contain
 ---

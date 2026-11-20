@@ -20,11 +20,11 @@ gallery:
     src: /projects/gp-tech/opamp-breadboard.jpg
     alt: 'Op-amp circuits built on a breadboard'
   - label: 'Non-inverting op-amp (OP747) simulated in LTspice'
-    src: /projects/gp-tech/opamp-ltspice.png
+    src: /projects/gp-tech/opamp-ltspice.webp
     alt: 'LTspice schematic of a non-inverting OP747 op-amp circuit with +12 V and -12 V sources'
     fit: contain
   - label: 'Voltage divider with +12 V and -12 V inputs, simulated in Proteus'
-    src: /projects/gp-tech/voltage-divider-proteus.png
+    src: /projects/gp-tech/voltage-divider-proteus.webp
     alt: 'Proteus simulation of a voltage divider between +12 V and -12 V with a voltmeter'
     fit: contain
   - label: 'TODO: buck converter schematic (public/projects/gp-tech/buck-schematic.jpg)'

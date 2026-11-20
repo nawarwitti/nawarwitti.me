@@ -27,6 +27,7 @@ import Footer from '../components/Footer.astro';
 import CircuitTrace from '../components/CircuitTrace.astro';
 import ReadingProgress from '../components/ReadingProgress.astro';
 import { GOATCOUNTER_CODE } from '../site.config';
+import { srcsetFor } from '../lib/images';
 import { getProfile, getUi, isRtl, LOCALES, switchLocale, type Locale } from '../lib/content';
 
 interface Props {
@@ -37,6 +38,8 @@ interface Props {
   type?: 'website' | 'article';
   /** An image at the top of the page (e.g. the About photo): fetched before everything else. */
   preloadImage?: string;
+  /** Sizes of that image as shown, so the preload picks the same file as the page (srcset). */
+  preloadSizes?: string;
 }
 const {
   title,
@@ -45,7 +48,9 @@ const {
   image = '/og-image.png',
   type = 'website',
   preloadImage,
+  preloadSizes,
 } = Astro.props;
+const preloadSrcset = preloadSizes ? await srcsetFor(preloadImage) : undefined;
 
 const ui = await getUi(locale);
 const profile = await getProfile(locale);
@@ -108,7 +113,16 @@ const person = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    {preloadImage && <link rel="preload" href={preloadImage} as="image" fetchpriority="high" />}
+    {preloadImage && (
+      <link
+        rel="preload"
+        href={preloadImage}
+        as="image"
+        fetchpriority="high"
+        imagesrcset={preloadSrcset}
+        imagesizes={preloadSrcset ? preloadSizes : undefined}
+      />
+    )}
     {/* Preload the fonts the first screen needs, so the headline doesn't swap fonts late. */}
     {preloadFonts.map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />

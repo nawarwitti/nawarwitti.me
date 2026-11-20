@@ -16,7 +16,7 @@ whatIDid:
 tools: [EasyEDA]
 gallery:
   - label: 'PCB layout work in EasyEDA'
-    src: /projects/gp-tech/pcb-easyeda.jpg
+    src: /projects/gp-tech/pcb-easyeda.webp
     alt: 'PCB layout open in EasyEDA on a monitor'
     fit: contain
   - label: 'The finished board: drilled, jumper wires and parts soldered by hand'

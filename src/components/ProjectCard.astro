@@ -51,6 +51,11 @@ const Heading = headingLevel;
       fit={p.cover.fit}
       width={400}
       height={170}
+      sizes={
+        variant === 'default'
+          ? '(min-width: 1024px) 290px, (min-width: 640px) 50vw, 100vw'
+          : '(min-width: 1024px) 600px, 100vw'
+      }
       class:list={[
         'w-full border-0 transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100',
         variant === 'large'

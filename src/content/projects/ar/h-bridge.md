@@ -10,7 +10,7 @@ tags:
 order: 5
 cover:
   label: 'مخطط جسر H'
-  src: /projects/gp-tech/h-bridge-schematic.png
+  src: /projects/gp-tech/h-bridge-schematic.webp
   alt: 'مخطط جسر H في Proteus بترانزستورين PNP وترانزستورين NPN ومحرك DC'
   fit: contain
 whatIDid:
@@ -18,7 +18,7 @@ whatIDid:
 tools: [ترانزستورات NPN/PNP, محرك DC]
 gallery:
   - label: 'مخطط جسر H في Proteus: ترانزستوران PNP وترانزستوران NPN يقودان محرك DC'
-    src: /projects/gp-tech/h-bridge-schematic.png
+    src: /projects/gp-tech/h-bridge-schematic.webp
     alt: 'مخطط جسر H في Proteus بترانزستورين PNP وترانزستورين NPN ومحرك DC'
     fit: contain
 ---

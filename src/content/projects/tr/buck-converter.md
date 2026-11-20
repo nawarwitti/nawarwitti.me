@@ -20,11 +20,11 @@ gallery:
     src: /projects/gp-tech/opamp-breadboard.jpg
     alt: 'Breadboard üzerinde kurulmuş op-amp devreleri'
   - label: "LTspice'ta simüle edilen evirmeyen op-amp (OP747)"
-    src: /projects/gp-tech/opamp-ltspice.png
+    src: /projects/gp-tech/opamp-ltspice.webp
     alt: '+12 V ve -12 V kaynaklı, evirmeyen OP747 op-amp devresinin LTspice şeması'
     fit: contain
   - label: "Proteus'ta simüle edilen +12 V / -12 V girişli gerilim bölücü"
-    src: /projects/gp-tech/voltage-divider-proteus.png
+    src: /projects/gp-tech/voltage-divider-proteus.webp
     alt: '+12 V ile -12 V arasında voltmetreli gerilim bölücünün Proteus simülasyonu'
     fit: contain
   - label: 'TODO: buck dönüştürücü şeması (public/projects/gp-tech/buck-schematic.jpg)'

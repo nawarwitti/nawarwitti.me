@@ -23,11 +23,11 @@ gallery:
     src: /projects/gp-tech/opamp-breadboard.jpg
     alt: 'دارات مضخّمات عملياتية مبنية على لوحة تجارب'
   - label: 'مضخّم غير عاكس (OP747) بمحاكاة LTspice'
-    src: /projects/gp-tech/opamp-ltspice.png
+    src: /projects/gp-tech/opamp-ltspice.webp
     alt: 'مخطط LTspice لدارة مضخّم OP747 غير عاكس مع مصدرين +12 V و-12 V'
     fit: contain
   - label: 'مقسّم جهد بمدخلين +12 V و-12 V بمحاكاة Proteus'
-    src: /projects/gp-tech/voltage-divider-proteus.png
+    src: /projects/gp-tech/voltage-divider-proteus.webp
     alt: 'محاكاة Proteus لمقسّم جهد بين +12 V و-12 V مع فولتميتر'
     fit: contain
   - label: 'TODO: مخطط محوّل Buck (public/projects/gp-tech/buck-schematic.jpg)'

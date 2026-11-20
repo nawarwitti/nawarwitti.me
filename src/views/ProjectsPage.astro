@@ -22,7 +22,13 @@ const countText = (n: number) =>
   ui.projects.countOf.replace('{n}', String(n)).replace('{total}', String(total));
 ---
 
-<BaseLayout title={ui.projects.metaTitle} description={ui.projects.metaDescription} locale={locale}>
+<BaseLayout
+  title={ui.projects.metaTitle}
+  description={ui.projects.metaDescription}
+  locale={locale}
+  preloadImage={projects[0]?.data.cover.src}
+  preloadSizes="(min-width: 768px) 560px, calc(100vw - 32px)"
+>
   <section class="on-dark relative isolate overflow-hidden bg-carbon text-on-dark">
     <CircuitBackdrop variant="band" />
     <div class="container-page relative pt-16 pb-12 sm:pt-20">
@@ -33,7 +39,7 @@ const countText = (n: number) =>
   </section>
 
   <section class="container-page pt-8 pb-28">
-    <div class="toolbar" data-filter hidden>
+    <div class="toolbar" data-filter>
       <div class="flex min-w-0 flex-1 items-center gap-3">
         <span id="filter-label" class="sr-only">
           {ui.projects.filterLabel}
@@ -109,6 +115,7 @@ const countText = (n: number) =>
               fit={p.data.cover.fit}
               width={64}
               height={48}
+              sizes="64px"
               class="plist-thumb"
             />
             <span class="min-w-0">
@@ -159,7 +166,9 @@ const countText = (n: number) =>
     background: color-mix(in srgb, var(--color-paper) 85%, transparent);
     backdrop-filter: blur(12px);
   }
-  .toolbar[hidden] {
+  /* The filter needs JavaScript; the "js" class is set before the first paint, so the bar
+     is in place from the start and nothing below it jumps. */
+  :global(html:not(.js)) .toolbar {
     display: none;
   }
   .filter-row {
@@ -401,7 +410,6 @@ const countText = (n: number) =>
   };
 
   if (filter) {
-    filter.hidden = false;
     rows.forEach((r, i) => (r.style.viewTransitionName = `prow-${i}`));
 
     const buttons = filter.querySelectorAll<HTMLButtonElement>('button[data-tag]');

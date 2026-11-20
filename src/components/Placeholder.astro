@@ -1,5 +1,7 @@
 ---
 // Shows the real image when `src` is set; otherwise a dashed box labelled with what goes there.
+import { srcsetFor } from '../lib/images';
+
 interface Props {
   label: string;
   src?: string;
@@ -11,6 +13,8 @@ interface Props {
   loading?: 'lazy' | 'eager';
   /** 'contain' shows the whole image (use for schematics); 'cover' fills and crops (photos). */
   fit?: 'cover' | 'contain';
+  /** Displayed width hint; with a small copy of the image (npm run images) phones load that. */
+  sizes?: string;
 }
 const {
   label,
@@ -22,12 +26,16 @@ const {
   height,
   loading = 'lazy',
   fit = 'cover',
+  sizes,
 } = Astro.props;
+const srcset = sizes ? await srcsetFor(src) : undefined;
 ---
 
 {src ? (
   <img
     src={src}
+    srcset={srcset}
+    sizes={srcset ? sizes : undefined}
     alt={alt ?? label}
     width={width}
     height={height}

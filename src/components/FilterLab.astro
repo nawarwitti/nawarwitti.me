@@ -361,7 +361,16 @@ const t = ui.lab;
       reset();
       request();
     });
-    new ResizeObserver(request).observe(canvas);
+    // Start computing only when the lab comes near the screen (keeps page load light).
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        new ResizeObserver(request).observe(canvas);
+      },
+      { rootMargin: '300px 0px' },
+    );
+    io.observe(root);
   });
 </script>
 

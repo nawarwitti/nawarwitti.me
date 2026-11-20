@@ -25,13 +25,14 @@ Then open **http://localhost:4321** in your browser. The page updates by itself 
 
 Other useful commands:
 
-| Command           | What it does                                                    |
-| ----------------- | --------------------------------------------------------------- |
-| `npm run build`   | Builds the final website into the `dist/` folder.               |
-| `npm run preview` | Shows the built `dist/` site, exactly as visitors will see it.  |
-| `npm run check`   | Checks the content files and code for mistakes.                 |
-| `npm run og`      | Re-creates `public/og-image.png` (the picture shown when the link is shared). |
-| `npm run font-fallbacks` | Re-creates the size-matched fallback fonts (only if you change fonts). |
+| Command                  | What it does                                                                                                                                                                           |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run build`          | Builds the final website into the `dist/` folder.                                                                                                                                      |
+| `npm run preview`        | Shows the built `dist/` site, exactly as visitors will see it.                                                                                                                         |
+| `npm run check`          | Checks the content files and code for mistakes.                                                                                                                                        |
+| `npm run og`             | Re-creates the share pictures: `public/og-image.png` for the site and `public/og/<language>/<project>.jpg` for each project. Run it after changing a project's title, status or cover. |
+| `npm run images`         | Makes the small 800 px copies of project images (`…-800.webp`) that phones load. Run it after adding or replacing a project image.                                                     |
+| `npm run font-fallbacks` | Re-creates the size-matched fallback fonts (only if you change fonts).                                                                                                                 |
 
 > Tip: always run `npm run build` before you push. If it says **Complete!**, it is safe to publish.
 
@@ -43,15 +44,15 @@ The site has three languages: **English** at `/`, **Turkish** at `/tr/` and **Ar
 Every content file exists three times: `en`, `tr` and `ar`.
 **When you change something, change it in all three files.**
 
-| What you want to change | English file | Turkish / Arabic file |
-| --- | --- | --- |
-| Name, pitch, summary, email, LinkedIn, About text, quick facts, education, certifications | `src/content/profile/en.json` | `profile/tr.json`, `profile/ar.json` |
-| Jobs and roles (Experience page and Home)                | `src/content/experience/en.json` | `experience/tr.json`, `experience/ar.json` |
-| Skills and languages                                     | `src/content/skills/en.json`     | `skills/tr.json`, `skills/ar.json` |
-| Projects (one file per project)                          | `src/content/projects/en/*.md`   | `projects/tr/*.md`, `projects/ar/*.md` |
-| Menu words, buttons, headings, page titles and descriptions (SEO) | `src/content/ui/en.json` | `ui/tr.json`, `ui/ar.json` |
-| The CV as a PDF (not linked from any page)               | `public/cv.pdf`                  | `public/cv.pdf`                  |
-| Images (same files for both)                             | `public/` (see section 5)        | `public/`                        |
+| What you want to change                                                                   | English file                     | Turkish / Arabic file                      |
+| ----------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------ |
+| Name, pitch, summary, email, LinkedIn, About text, quick facts, education, certifications | `src/content/profile/en.json`    | `profile/tr.json`, `profile/ar.json`       |
+| Jobs and roles (Experience page and Home)                                                 | `src/content/experience/en.json` | `experience/tr.json`, `experience/ar.json` |
+| Skills and languages                                                                      | `src/content/skills/en.json`     | `skills/tr.json`, `skills/ar.json`         |
+| Projects (one file per project)                                                           | `src/content/projects/en/*.md`   | `projects/tr/*.md`, `projects/ar/*.md`     |
+| Menu words, buttons, headings, page titles and descriptions (SEO)                         | `src/content/ui/en.json`         | `ui/tr.json`, `ui/ar.json`                 |
+| The CV as a PDF (not linked from any page)                                                | `public/cv.pdf`                  | `public/cv.pdf`                            |
+| Images (same files for both)                                                              | `public/` (see section 5)        | `public/`                                  |
 
 Rules when editing `.json` files:
 
@@ -107,32 +108,31 @@ Adding a project = adding **one file per language**. No code changes.
 ---
 title: My new project
 summary: One line that appears on the project card.
-status: Completed            # or: In progress  (keep these English words in both languages)
-date: Mar 2027               # optional
-context: University project  # optional
+status: Completed # or: In progress  (keep these English words in both languages)
+date: Mar 2027 # optional
+context: University project # optional
 tags: [Analog, PCB]
-featured: false              # only ONE project should be true (it is shown big on Home)
-order: 7                     # position in the list (1 = first)
+featured: false # only ONE project should be true (it is shown big on Home)
+order: 7 # position in the list (1 = first)
 cover:
-  label: 'TODO: photo of the board'          # text shown until you add a picture
-  src: /projects/my-new-project/cover.jpg    # add this line when the picture exists
-  alt: Assembled PCB of my new project       # describe the picture (for blind visitors and Google)
-problem: What problem it solves.             # optional
-approach: How you solved it.                 # optional
+  label: 'TODO: photo of the board' # text shown until you add a picture
+  src: /projects/my-new-project/cover.jpg # add this line when the picture exists
+  alt: Assembled PCB of my new project # describe the picture (for blind visitors and Google)
+problem: What problem it solves. # optional
+approach: How you solved it. # optional
 whatIDid:
   - First thing I did.
   - Second thing I did.
-results:                                     # optional — only real, measured numbers
+results: # optional — only real, measured numbers
   - { value: '12 V', label: Output voltage }
 tools: [ESP32, KiCad]
-gallery:                                     # optional — more pictures
+gallery: # optional — more pictures
   - label: Schematic
     src: /projects/my-new-project/schematic.png
     alt: Schematic of the circuit
-nextSteps:                                   # optional — for projects in progress
+nextSteps: # optional — for projects in progress
   - Next thing to do.
 ---
-
 You can also write normal text here (below the second ---). It appears on the project page.
 ```
 

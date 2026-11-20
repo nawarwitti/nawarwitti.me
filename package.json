@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "og": "node scripts/make-og-image.mjs",
     "astro": "astro",
-    "font-fallbacks": "node scripts/make-font-fallbacks.mjs"
+    "font-fallbacks": "node scripts/make-font-fallbacks.mjs",
+    "images": "node scripts/make-image-variants.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

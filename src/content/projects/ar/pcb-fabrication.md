@@ -19,7 +19,7 @@ whatIDid:
 tools: [EasyEDA]
 gallery:
   - label: 'العمل على تصميم PCB في EasyEDA'
-    src: /projects/gp-tech/pcb-easyeda.jpg
+    src: /projects/gp-tech/pcb-easyeda.webp
     alt: 'تصميم PCB مفتوح في EasyEDA على الشاشة'
     fit: contain
   - label: 'اللوحة المكتملة: ثقّبتها ولحمت أسلاك التوصيل والقطع يدوياً'

@@ -16,7 +16,7 @@ whatIDid:
 tools: [EasyEDA]
 gallery:
   - label: "EasyEDA'da PCB yerleşim çalışması"
-    src: /projects/gp-tech/pcb-easyeda.jpg
+    src: /projects/gp-tech/pcb-easyeda.webp
     alt: "Monitörde EasyEDA'da açık PCB yerleşimi"
     fit: contain
   - label: 'Tamamlanan kart: delikler açıldı, atlama kabloları ve parçalar elle lehimlendi'

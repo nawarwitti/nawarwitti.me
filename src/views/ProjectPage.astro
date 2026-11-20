@@ -74,6 +74,7 @@ const pager =
   type="article"
   image={ogImage}
   preloadImage={p.cover.src}
+  preloadSizes="(min-width: 1024px) 520px, (min-width: 640px) 440px, 230px"
 >
   <!-- Hero: text on one side, the cover in a scope frame on the other -->
   <section class="on-dark relative isolate overflow-hidden bg-carbon text-on-dark">
@@ -121,7 +122,7 @@ const pager =
           </dl>
         </div>
 
-        <figure class="hero-scope">
+        <figure class="hero-scope mx-auto w-full max-w-[230px] sm:max-w-[440px] lg:max-w-none">
           <div class="scope-screen relative overflow-hidden rounded-[16px] border border-carbon-line">
             <Placeholder
               label={p.cover.label}
@@ -132,6 +133,7 @@ const pager =
               width={560}
               height={380}
               loading="eager"
+              sizes="(min-width: 1024px) 520px, (min-width: 640px) 440px, 230px"
               class="relative aspect-[3/2] h-auto w-full border-0 bg-transparent"
             />
             <span class="scope-scan" aria-hidden="true"></span>
@@ -331,6 +333,11 @@ const pager =
                       src={img.src}
                       alt={img.alt}
                       fit={img.fit}
+                      sizes={
+                        wide
+                          ? '(min-width: 1024px) 820px, 100vw'
+                          : '(min-width: 640px) 420px, 100vw'
+                      }
                       width={wide ? 820 : 400}
                       height={wide ? 360 : 240}
                       class:list={[
