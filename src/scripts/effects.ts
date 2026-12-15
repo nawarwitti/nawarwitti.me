@@ -3,7 +3,8 @@
 //
 // 1. Circuit trace down the side of the page (wide screens).
 // 2. Reading progress: ECG line at the top of the screen.
-// 3. Headings "decode" from signal noise when they come into view (English and Turkish).
+// 3. The first section heading of a page "decodes" from signal noise when it comes into view
+//    (English and Turkish).
 // 4. Project cards: red glow that follows the mouse, and a slight 3D tilt.
 // (Page transitions are pure CSS: see @view-transition in global.css.)
 
@@ -139,9 +140,12 @@ function decode(el: HTMLElement) {
 }
 
 if (!reduced && document.documentElement.lang !== 'ar' && 'IntersectionObserver' in window) {
-  const headings = Array.from(document.querySelectorAll<HTMLElement>('main h2')).filter(
-    (h) => h.childElementCount === 0 && !h.classList.contains('eyebrow') && h.textContent?.trim(),
-  );
+  // Only the first section heading of each page, so the effect stays a moment, not a habit.
+  const headings = Array.from(document.querySelectorAll<HTMLElement>('main h2'))
+    .filter(
+      (h) => h.childElementCount === 0 && !h.classList.contains('eyebrow') && h.textContent?.trim(),
+    )
+    .slice(0, 1);
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
