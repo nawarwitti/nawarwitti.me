@@ -1,0 +1,71 @@
+---
+// Plots and photos inside a project section: whole image (no cropping), caption below, opens in
+// the page's image viewer. Images load lazily.
+import Placeholder from './Placeholder.astro';
+
+interface Img {
+  label: string;
+  src?: string;
+  alt?: string;
+  fit?: 'cover' | 'contain';
+}
+interface Props {
+  images: Img[];
+  openLabel: string;
+  class?: string;
+}
+const { images, openLabel, class: className } = Astro.props;
+const shown = images.filter((img) => img.src);
+---
+
+{shown.length > 0 && (
+  <ul class:list={['grid gap-5 sm:grid-cols-2', className]} data-stagger>
+    {shown.map((img, i) => {
+      const wide = shown.length === 1 || (shown.length % 2 === 1 && i === 0);
+      return (
+        <li class:list={{ 'sm:col-span-2': wide }}>
+          <figure>
+            <a
+              href={img.src}
+              target="_blank"
+              rel="noopener"
+              class="figure-shot group"
+              data-lightbox
+              data-caption={img.label}
+              data-alt={img.alt ?? img.label}
+              aria-label={`${openLabel}: ${img.label}`}
+            >
+              <Placeholder
+                label={img.label}
+                src={img.src}
+                alt={img.alt}
+                fit={img.fit ?? 'contain'}
+                width={wide ? 820 : 400}
+                height={wide ? 513 : 250}
+                sizes={
+                  wide ? '(min-width: 1024px) 820px, 100vw' : '(min-width: 640px) 420px, 100vw'
+                }
+                class="aspect-[16/10] h-auto w-full transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:group-hover:scale-100"
+              />
+            </a>
+            <figcaption class="mt-2.5 text-sm leading-snug text-ink-2">{img.label}</figcaption>
+          </figure>
+        </li>
+      );
+    })}
+  </ul>
+)}
+
+<style>
+  .figure-shot {
+    display: block;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid var(--color-card-border);
+    background: var(--color-card);
+    transition: border-color 0.3s;
+  }
+  .figure-shot:hover {
+    border-color: var(--color-ink-3);
+  }
+</style>

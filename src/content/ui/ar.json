@@ -108,7 +108,10 @@
     "openImage": "فتح الصورة",
     "closeImage": "إغلاق",
     "prevImage": "الصورة السابقة",
-    "nextImage": "الصورة التالية"
+    "nextImage": "الصورة التالية",
+    "requestDetails": "اطلب التفاصيل",
+    "targetMet": "تحقّق الهدف",
+    "improving": "قيد التحسين"
   },
   "experience": {
     "metaTitle": "الخبرات — نوار وتي",

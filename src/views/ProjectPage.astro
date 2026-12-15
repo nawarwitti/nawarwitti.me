@@ -11,6 +11,7 @@ import Tag from '../components/Tag.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import SignalFlow from '../components/SignalFlow.astro';
 import FilterLab from '../components/FilterLab.astro';
+import ProjectFigures from '../components/ProjectFigures.astro';
 import {
   getProjects,
   getUi,
@@ -35,7 +36,9 @@ const backHref = localePath(locale, '/projects/');
 const ogPath = `/og/${locale}/${project.slug}.jpg`;
 const ogImage = existsSync(path.join(process.cwd(), 'public', ogPath)) ? ogPath : undefined;
 const gallery = p.gallery.length > 0 ? p.gallery : [p.cover];
-const resultsLabel = p.status === 'In progress' ? ui.project.results : ui.project.resultsCompleted;
+const resultsLabel =
+  p.resultsTitle ?? (p.status === 'In progress' ? ui.project.results : ui.project.resultsCompleted);
+const statusLabel = p.statusText ?? ui.projects.status[p.status];
 const ideaLabel = [p.problem && ui.project.problem, p.approach && ui.project.approach]
   .filter(Boolean)
   .join(' · ');
@@ -89,8 +92,8 @@ const pager =
       <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14">
         <div class="min-w-0">
           <div class="mb-5 flex flex-wrap gap-2">
-            <StatusBadge status={p.status} label={ui.projects.status[p.status]} tone="dark" />
-            {p.tags.map((t) => (
+            <StatusBadge status={p.status} label={statusLabel} tone="dark" />
+            {[...p.contextTags, ...p.tags].map((t) => (
               <Tag tone="dark">{t}</Tag>
             ))}
           </div>
@@ -105,7 +108,7 @@ const pager =
           <dl class="spec mt-8 grid gap-px overflow-hidden rounded-[12px] border border-carbon-line bg-carbon-line sm:grid-cols-3">
             <div class="bg-carbon p-4">
               <dt class="font-mono text-[11px] text-on-dark-3">{ui.project.statusLabel}</dt>
-              <dd class="mt-1 text-[15px] font-semibold">{ui.projects.status[p.status]}</dd>
+              <dd class="mt-1 text-[15px] font-semibold">{statusLabel}</dd>
             </div>
             {p.date && (
               <div class="bg-carbon p-4">
@@ -149,7 +152,7 @@ const pager =
   </section>
 
   <!-- Body: sticky contents list on wide screens, numbered sections -->
-  <section class="container-page grid gap-14 pt-16 pb-20 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-16">
+  <section class="project-body container-page grid gap-14 pt-16 pb-20 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-16">
     <aside class="hidden lg:block">
       <nav class="toc sticky top-28" aria-label={ui.project.onThisPage}>
         <p class="font-mono text-[12px] text-ink-3">{ui.project.onThisPage}</p>
@@ -212,6 +215,9 @@ const pager =
               )}
             </div>
           </div>
+          {p.chainImage && (
+            <ProjectFigures images={[p.chainImage]} openLabel={ui.project.openImage} class="mt-6" />
+          )}
         </section>
       )}
 
@@ -232,9 +238,14 @@ const pager =
             {p.results.map((r) => (
               <li class="result" data-glow>
                 <p class="font-serif text-[36px] leading-tight text-ink sm:text-[42px]">
-                  {r.value}
+                  <bdi dir="ltr">{r.value}</bdi>
                 </p>
                 <p class="mt-2 text-[15px] leading-snug text-ink-2">{r.label}</p>
+                {r.state && (
+                  <p class:list={['result-state', `is-${r.state}`]}>
+                    {r.state === 'pass' ? `✓ ${ui.project.targetMet}` : ui.project.improving}
+                  </p>
+                )}
                 <svg
                   class="result-trace"
                   viewBox="0 0 200 24"
@@ -254,6 +265,7 @@ const pager =
             ))}
           </ul>
           {p.resultsNote && <p class="mt-4 text-[15px] text-ink-2">{p.resultsNote}</p>}
+          <ProjectFigures images={p.resultsImages} openLabel={ui.project.openImage} class="mt-10" />
         </section>
       )}
 
@@ -274,6 +286,7 @@ const pager =
               </li>
             ))}
           </ol>
+          <ProjectFigures images={p.workImages} openLabel={ui.project.openImage} class="mt-10" />
         </section>
       )}
 
@@ -377,10 +390,21 @@ const pager =
         </ul>
       </section>
 
-      {p.disclaimer && (
-        <p class="mt-16 rounded-[10px] border border-divider bg-card px-4.5 py-4 text-sm text-ink-2">
-          {p.disclaimer}
-        </p>
+      {(p.disclaimer || p.rights) && (
+        <div class="mt-16 flex flex-col gap-4 rounded-[10px] border border-divider bg-card px-4.5 py-4 text-sm text-ink-2 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex flex-col gap-1.5">
+            {p.disclaimer && <p>{p.disclaimer}</p>}
+            {p.rights && <p class="text-ink-3">{p.rights}</p>}
+          </div>
+          {p.rights && (
+            <a
+              href={localePath(locale, '/contact/')}
+              class="btn-primary shrink-0 self-start sm:self-center"
+            >
+              {ui.project.requestDetails}
+            </a>
+          )}
+        </div>
       )}
     </div>
   </section>
@@ -420,7 +444,7 @@ const pager =
                 )}
               </span>
               <span class="mt-3 block font-serif text-[22px] leading-snug sm:text-[26px]">
-                {item.data.title}
+                {item.data.cardTitle ?? item.data.title}
               </span>
             </a>
           ))}
@@ -624,6 +648,10 @@ const pager =
     color: var(--color-pulse-text-light);
   }
 
+  /* Cards that slide in from the side must not widen the page on phones (sticky still works with clip) */
+  .project-body {
+    overflow-x: clip;
+  }
   .article {
     display: flex;
     flex-direction: column;
@@ -704,6 +732,22 @@ const pager =
   }
   .result:hover {
     border-color: var(--color-ink-3);
+  }
+  .result-state {
+    display: inline-block;
+    margin-top: 10px;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .result-state.is-pass {
+    background: var(--color-chip);
+    color: var(--color-ink);
+  }
+  .result-state.is-wip {
+    background: var(--color-pulse-tint);
+    color: var(--color-pulse-deep);
   }
   .result-trace {
     display: block;

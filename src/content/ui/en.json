@@ -97,7 +97,10 @@
     "openImage": "Open image",
     "closeImage": "Close",
     "prevImage": "Previous image",
-    "nextImage": "Next image"
+    "nextImage": "Next image",
+    "requestDetails": "Request details",
+    "targetMet": "Target met",
+    "improving": "Improving"
   },
   "experience": {
     "metaTitle": "Experience — Nawar Witti",
@@ -148,7 +151,7 @@
     "heading": "Try the filters",
     "intro": "Move the sliders and watch what the front-end's filters do to the signal. Start from the design values, then try what happens when a cutoff is wrong.",
     "signal": "Signal",
-    "ekg": "EKG",
+    "ekg": "ECG",
     "emg": "EMG",
     "eog": "EOG",
     "highpass": "High-pass cutoff",

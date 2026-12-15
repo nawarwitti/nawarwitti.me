@@ -1,8 +1,10 @@
 ---
-title: جهاز لاسلكي لقياس إشارات EMG / EKG / EOG
-fullTitle: القياس الانتقائي لثلاث إشارات حيوية (EMG/EKG/EOG) عبر واجهة تماثلية أمامية واحدة عالية CMRR مع إرسال لحظي عبر BLE
-summary: واجهة تماثلية أمامية واحدة قابلة للتبديل تقرأ ثلاث إشارات حيوية بدلاً من ثلاث دارات منفصلة، ثم ترسلها عبر Bluetooth Low Energy.
+title: Nexo — جهاز لاسلكي لقياس إشارات EMG / EKG / EOG
+cardTitle: Nexo
+summary: قياس انتقائي لثلاث إشارات حيوية عبر واجهة تماثلية أمامية واحدة عالية CMRR، مع بثّ لحظي عبر BLE.
 status: In progress
+statusText: النموذج الأولي يعمل · اللوحة PCB قيد التصنيع
+statusShort: النموذج الأولي يعمل
 # TODO: أضف تواريخ المشروع (البداية / النهاية المتوقعة)
 context: مشروع بحثي مدعوم من TÜBİTAK 2209-A ومشروع تخرّج — جامعة سكاريا للعلوم التطبيقية
 contextTags:
@@ -17,59 +19,138 @@ featured: true
 lab: true
 order: 1
 cover:
-  label: 'تصوّر مبدئي للوحة PCB (منظر علوي)'
-  src: /projects/biosignal/pcb-concept.webp
-  alt: 'رسم تصوّري للوحة PCB المخطّطة: مبدّل CD4051، مضخّم AD620، مرشّحات ووحدة ESP32'
+  label: علبة جهاز Nexo
+  src: /projects/biosignal/enclosure.webp
+  alt: علبة جهاز Nexo، سوداء بكتابات خمرية
   fit: contain
 problem: قياس ثلاث إشارات حيوية — العضلات (EMG) والقلب (EKG) وحركة العين (EOG) — يحتاج عادةً ثلاث سلاسل إشارة منفصلة، أي تكلفة وحجماً واستهلاك طاقة أكبر.
 approach: واجهة تماثلية أمامية واحدة مشتركة تبدّل بين الإشارات الثلاث، ثم تُرسل القراءات عبر Bluetooth Low Energy (BLE).
 chain:
   - name: الأقطاب الكهربائية
-    role: تلتقط الإشارة من الجسم
+    role: مقبس 3.5 mm لكل قناة
   - name: المبدّل CD4051
     role: اختيار القناة
   - name: مضخّم الأجهزة AD620
-    role: تضخيم ×100
+    role: تضخيم ≈ 100
   - name: مرشّح تمرير عالٍ 0.08 Hz
     role: يزيل الإزاحة المستمرة (DC)
-  - name: مرشّح تمرير منخفض ~600 Hz
+  - name: مرشّح تمرير منخفض ≈ 600 Hz
     role: يزيل الضجيج عالي التردد
   - name: ESP32
-    role: ADC + BLE
-chainNote: بالإضافة إلى دارة قيادة الساق اليمنى (RLD) لكبت تداخل الشبكة الكهربائية 50 Hz.
-whatIDid:
-  - 'راجعت التصميم كاملاً بالمحاكاة وصحّحت الأخطاء: مرشّح التمرير المنخفض كان يقطع عند 180 Hz بدلاً من 500 Hz، ومرشّح التمرير العالي كان يزيل ~60% من إشارة EOG.'
-  - أضفت مرجع جهد 1.65 V (VREF) ليتمكّن ADC في ESP32 من قراءة الإشارة ثنائية القطبية، إضافةً إلى دارة RLD ونموذج للجسم وحقن ضجيج 50 Hz لاختبار واقعي.
-  - أعددت قائمة المواد ودليل تجميع واختبار من 9 مراحل، واكتشفت خطأ في الطلب (مقاومات Ω بدلاً من kΩ) قبل التسليم.
-  - 'بنيت وتحقّقت على العتاد: خطوط التغذية (±9 V و3.3 V)، VREF، المبدّل، مضخّم الأجهزة ومراحل التمرير العالي.'
+    role: ADC بدقة 12 بت، 1000 S/s، BLE
+chainNote: بالإضافة إلى دارة قيادة الساق اليمنى (RLD) الفعّالة ضد تداخل الشبكة الكهربائية 50 Hz.
+chainImage:
+  label: المخطط الصندوقي لجهاز Nexo
+  src: /projects/biosignal/nexo-block-diagram.webp
+  alt: 'المخطط الصندوقي لجهاز Nexo: الأقطاب، المبدّل، مضخّم الأجهزة، المرشّحات، ESP32 وBLE'
+  fit: contain
+resultsTitle: النتائج المقاسة
 results:
-  - value: '×100'
-    label: كسب المضخّم — كما صُمّم تماماً
-  - value: 0.08–593 Hz
-    label: عرض الحزمة (محاكاة)
-  - value: ~127–144 dB
-    label: CMRR مع RLD (محاكاة)
-  - value: 3 / 3
-    label: قنوات تعمل في المحاكاة
-resultsNote: نتائج محاكاة. قيم CMRR مبنية على نماذج من أوراق البيانات.
-tools: [AD620, CD4051, ESP32, BLE, LTspice, Proteus]
-gallery:
-  - label: 'تصوّر مبدئي للوحة PCB، منظر علوي — رسم تصوّري وليس التصميم النهائي'
-    src: /projects/biosignal/pcb-concept.webp
-    alt: 'رسم تصوّري للوحة PCB المخطّطة: مداخل الأقطاب، CD4051، AD620، مرشّح تمرير عالٍ، TL074، تغذية ±9 V ووحدة ESP32'
+  - value: 25.5 dB
+    label: 'SNR لإشارة EKG (الهدف ≥ 20 dB) — كشف تلقائي لمعدّل ضربات القلب'
+    state: pass
+  - value: 28.7 dB
+    label: 'SNR لإشارة EOG — النظر يميناً ويساراً منفصل بوضوح'
+    state: pass
+  - value: 9–11 dB
+    label: 'SNR لإشارة EMG — تقلّصات العضلات تُكشف بوضوح؛ التحسين جارٍ'
+    state: wip
+  - value: ≈ 92.5 dB
+    label: 'CMRR مقاس (الهدف ≥ 90 dB)'
+    state: pass
+  - value: 1000 S/s
+    label: بثّ عبر BLE بفقدان حِزم 0%
+    state: pass
+  - value: < 2 ms
+    label: زمن التبديل بين القنوات
+resultsNote: 'قياسات على الجسم، نموذج أولي على لوحة تجارب، كانون الأول 2026. قيست على صاحب المشروع نفسه؛ نموذج بحثي. توقّعت المحاكاة CMRR بين 127 و144 dB عند 50 Hz مع RLD (نموذج مبني على أوراق البيانات).'
+resultsImages:
+  - label: 'EKG (الاشتقاق I): الإشارة الخام والإشارة المرشّحة مع كشف تلقائي لقمم R'
+    src: /projects/biosignal/ekg-recording.webp
+    alt: تسجيل EKG يظهر الإشارة الخام والمرشّحة وقمم R المحدّدة
     fit: contain
-  - label: 'تصوّر مبدئي للجهاز: العلبة والأقطاب وتطبيق الهاتف عبر BLE — رسم تصوّري'
-    src: /projects/biosignal/device-concept.webp
-    alt: 'رسم تصوّري لعلبة الجهاز بخمسة مداخل للأقطاب وتطبيق هاتف يعرض إشارات EKG وEMG عبر BLE'
+  - label: 'EOG أفقي: خطوات النظر يميناً ويساراً والرمش'
+    src: /projects/biosignal/eog-recording.webp
+    alt: تسجيل EOG أفقي يظهر خطوات النظر والرمش
     fit: contain
-  - label: 'TODO: منحنى الاستجابة الترددية (public/projects/biosignal/frequency-response.png)'
-  - label: 'TODO: منحنى CMRR (public/projects/biosignal/cmrr.png)'
-  - label: 'TODO: صورة لوحة التجارب (public/projects/biosignal/breadboard.jpg)'
+  - label: اتجاه النظر يكشفه البرنامج لحظياً (يسار / وسط / يمين)
+    src: /projects/biosignal/eog-gaze-detection.webp
+    alt: واجهة البرنامج تعرض إشارة EOG واتجاه النظر المكتشف
+    fit: contain
+  - label: 'EMG للساعد: ثلاثة تقلّصات مع غلاف RMS'
+    src: /projects/biosignal/emg-recording.webp
+    alt: تسجيل EMG للساعد يظهر ثلاثة تقلّصات وغلاف RMS
+    fit: contain
+  - label: اختبار التبديل بين القنوات
+    src: /projects/biosignal/channel-switch-test.webp
+    alt: منحنى اختبار التبديل بين القنوات
+    fit: contain
+  - label: الاستجابة الترددية بالمحاكاة (0.08 Hz – ≈600 Hz)
+    src: /projects/biosignal/frequency-response.webp
+    alt: الاستجابة الترددية للواجهة الأمامية بالمحاكاة من 0.08 Hz حتى نحو 600 Hz
+    fit: contain
+  - label: كبت النمط المشترك بالمحاكاة مقابل عدم توازن الأقطاب
+    src: /projects/biosignal/cmrr.webp
+    alt: منحنى CMRR بالمحاكاة مقابل عدم توازن الأقطاب
+    fit: contain
+whatIDid:
+  - صمّمت الواجهة التماثلية الأمامية المشتركة وحاكيتها (Proteus وPython)، ثم عدّلت المرشّحات بعد أن أظهرت المحاكاة فقداناً في إشارتي EOG وEMG.
+  - بنيت الدارة على لوحة تجارب وتحقّقت منها مرحلةً مرحلة، بما فيها دارة RLD الفعّالة.
+  - سجّلت إشارات EKG وEMG وEOG على الجسم، وقست الكسب وCMRR وSNR وزمن التبديل بين القنوات.
+  - كتبت برمجيات ESP32 لبثّ 1 kHz عبر BLE مع عدّ الحِزم والتحكم بالقناة (عبر BLE أو المنفذ التسلسلي أو زر).
+  - طوّرت تطبيقاً مكتبياً (Python) وتطبيق ويب للهاتف (Web Bluetooth) فيهما رسوم حيّة وتسجيل وكشف تلقائي لمعدّل القلب وتقلّص العضلات واتجاه النظر.
+  - صمّمت لوحة PCB من طبقتين (KiCad، ‎100 × 100 mm) وعلبة مطبوعة ثلاثياً مع مفتاح تشغيل.
+workImages:
+  - label: النموذج الأولي على لوحة التجارب مع RLD وESP32 والأقطاب
+    src: /projects/biosignal/breadboard.webp
+    alt: النموذج الأولي على لوحة التجارب مع دارة RLD ووحدة ESP32 وكابلات الأقطاب
+    fit: contain
+  - label: تطبيق Nexo المكتبي يعرض تسجيل EKG حقيقياً
+    src: /projects/biosignal/app-screenshot.webp
+    alt: لقطة شاشة لتطبيق Nexo المكتبي مع رسم EKG حيّ
+    fit: contain
+  - label: لوحة PCB النهائية، الوجه العلوي — أُرسلت للتصنيع
+    src: /projects/biosignal/pcb-top.webp
+    alt: الوجه العلوي للوحة Nexo النهائية
+    fit: contain
+  - label: تصميم غطاء العلبة
+    src: /projects/biosignal/enclosure-top.webp
+    alt: منظر علوي لغطاء علبة Nexo
+    fit: contain
 nextSteps:
-  - بناء مرحلة التمرير المنخفض على العتاد.
-  - 'برمجيات ESP32: أخذ عيّنات بمعدّل 1 kS/s على الأقل، إرسال BLE على شكل حِزم، ومرشّح رقمي لـ 50 Hz.'
-  - بناء دارة قيادة الساق اليمنى (RLD) على العتاد.
-  - اختبارات على الجسم لإشارات EMG وEKG وEOG.
-  - مقارنة CMRR المقاس مع نتائج المحاكاة.
+  - تجميع لوحة PCB واختبارها داخل العلبة.
+  - تحسين جودة إشارة EMG (أخذ عيّنات زائد / مرحلة تضخيم إضافية).
+  - 'المعرض النهائي والمناقشة: كانون الثاني 2027.'
+tools:
+  [
+    AD620,
+    CD4051,
+    TL074,
+    ESP32,
+    BLE,
+    KiCad,
+    Proteus,
+    Python (PySide6),
+    Web Bluetooth,
+    طباعة ثلاثية الأبعاد,
+  ]
+gallery:
+  - label: لوحة PCB النهائية، الوجه العلوي — أُرسلت للتصنيع
+    src: /projects/biosignal/pcb-top.webp
+    alt: الوجه العلوي للوحة Nexo النهائية
+    fit: contain
+  - label: علبة جهاز Nexo
+    src: /projects/biosignal/enclosure.webp
+    alt: علبة جهاز Nexo، سوداء بكتابات خمرية
+    fit: contain
+  - label: 'تصوّر مبدئي: لوحة PCB، منظر علوي'
+    src: /projects/biosignal/pcb-concept.webp
+    alt: رسم تصوّري مبدئي للوحة PCB
+    fit: contain
+  - label: 'تصوّر مبدئي: العلبة والأقطاب وتطبيق الهاتف عبر BLE'
+    src: /projects/biosignal/device-concept.webp
+    alt: رسم تصوّري مبدئي لعلبة الجهاز والأقطاب وتطبيق الهاتف
+    fit: contain
 disclaimer: نموذج أولي للبحث والتعليم — ليس جهازاً طبياً.
+rights: © 2026 نوار وتي. جميع الحقوق محفوظة. ملفات التصميم والتقرير الكامل متاحة عند الطلب.
 ---

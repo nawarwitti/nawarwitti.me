@@ -117,7 +117,7 @@ async function projectImage(locale, slug, data, ui, profile) {
   const align = rtl ? 'right' : 'left';
   const serif = rtl ? 'Segoe UI Semibold' : 'Georgia Bold';
 
-  const status = ui.projects.status[data.status] ?? data.status;
+  const status = data.statusShort ?? ui.projects.status[data.status] ?? data.status;
   const kicker = [status, ...(data.contextTags ?? []).slice(0, 2)].join('  ·  ');
   const k = await text(kicker, { font: 'Consolas 22', color: RED, width: textW, align });
 

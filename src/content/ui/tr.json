@@ -108,7 +108,10 @@
     "openImage": "Görseli aç",
     "closeImage": "Kapat",
     "prevImage": "Önceki görsel",
-    "nextImage": "Sonraki görsel"
+    "nextImage": "Sonraki görsel",
+    "requestDetails": "Ayrıntı iste",
+    "targetMet": "Hedef karşılandı",
+    "improving": "İyileştiriliyor"
   },
   "experience": {
     "metaTitle": "Deneyim — Nawar Witti",

@@ -19,9 +19,15 @@ const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
+    // Shorter title for project cards and lists (e.g. just the device name)
+    cardTitle: z.string().optional(),
     fullTitle: z.string().optional(),
     summary: z.string(),
     status: z.enum(['Completed', 'In progress']),
+    // Own wording for the status (the enum still sets the badge colour): statusText on the
+    // project page, statusShort on cards and lists.
+    statusText: z.string().optional(),
+    statusShort: z.string().optional(),
     date: z.string().optional(),
     context: z.string().optional(),
     contextTags: z.array(z.string()).default([]),
@@ -35,13 +41,28 @@ const projects = defineCollection({
     approach: z.string().optional(),
     chain: z.array(z.object({ name: z.string(), role: z.string() })).default([]),
     chainNote: z.string().optional(),
+    chainImage: image.optional(),
     whatIDid: z.array(z.string()).default([]),
-    results: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+    workImages: z.array(image).default([]),
+    resultsTitle: z.string().optional(),
+    results: z
+      .array(
+        z.object({
+          value: z.string(),
+          label: z.string(),
+          // pass: target met · wip: works, still being improved
+          state: z.enum(['pass', 'wip']).optional(),
+        }),
+      )
+      .default([]),
     resultsNote: z.string().optional(),
+    resultsImages: z.array(image).default([]),
     tools: z.array(z.string()).default([]),
     gallery: z.array(image).default([]),
     nextSteps: z.array(z.string()).default([]),
     disclaimer: z.string().optional(),
+    // Copyright / availability line under the disclaimer, with a button to the contact page
+    rights: z.string().optional(),
   }),
 });
 

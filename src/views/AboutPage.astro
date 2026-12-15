@@ -213,7 +213,7 @@ const [lead, ...rest] = profile.about;
             <div class="p-6">
               <StatusBadge
                 status={keyProject.data.status}
-                label={ui.projects.status[keyProject.data.status]}
+                label={keyProject.data.statusShort ?? ui.projects.status[keyProject.data.status]}
               />
               <h3 class="mt-3 text-[22px] leading-tight text-ink">{keyProject.data.title}</h3>
               {keyProject.data.context && (
