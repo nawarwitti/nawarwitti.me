@@ -19,7 +19,7 @@ const shown = images.filter((img) => img.src);
 ---
 
 {shown.length > 0 && (
-  <ul class:list={['grid gap-5 sm:grid-cols-2', className]} data-stagger>
+  <ul class:list={['grid gap-5 sm:grid-cols-2', className]} data-stagger="scope-focus">
     {shown.map((img, i) => {
       const wide = shown.length === 1 || (shown.length % 2 === 1 && i === 0);
       return (

@@ -9,7 +9,12 @@ const { chain } = Astro.props;
 ---
 
 <div class="flow-wrap">
-  <ol class="flow" style={`--n:${chain.length}`}>
+  <ol
+    class="flow"
+    style={`--n:${chain.length}`}
+    data-stagger="instrument-boot"
+    data-stagger-step="80"
+  >
     <span class="flow-line" aria-hidden="true">
       <span class="flow-pulse"></span>
     </span>

@@ -152,11 +152,15 @@
 
   /* Scroll reveal (see the script in BaseLayout) */
   .js [data-reveal] {
+    --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --reveal-time: 0.75s;
     opacity: 0;
     transform: translateY(26px);
     transition:
-      opacity 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
-      transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+      opacity var(--reveal-time) var(--reveal-ease),
+      transform var(--reveal-time) var(--reveal-ease),
+      filter var(--reveal-time) var(--reveal-ease),
+      clip-path var(--reveal-time) var(--reveal-ease);
     transition-delay: var(--reveal-delay, 0ms);
   }
   .js [data-reveal].is-visible {
@@ -599,6 +603,63 @@ html[dir='rtl'] .section-link:hover .section-link-arrow {
       opacity 0.6s,
       clip-path 1.1s cubic-bezier(0.7, 0, 0.2, 1) 0.25s;
   }
+  /* One style per kind of content (data-reveal="<variant>", or data-stagger="<variant>"):
+     instrument-boot  featured device panel and its signal stages: powers on in place
+     card-cascade     project cards: drift in diagonally from the reading side
+     technical-wipe   project rows: wiped open from the top with a small rise
+     scope-focus      figures, plots and the filter lab: come into focus like an optic
+     timeline-slide   timeline entries: slide out from the timeline axis
+     editorial-float  long reading blocks: a slow, calm rise
+     pop-in           small badges and cards: a soft pop
+     snappy-fade      contact links: quick, so they can be used at once */
+  .js [data-reveal='instrument-boot'] {
+    --reveal-time: 0.7s;
+    transform: scale(0.96);
+  }
+  .js [data-reveal='card-cascade'] {
+    transform: translate(-22px, 28px);
+  }
+  html[dir='rtl'].js [data-reveal='card-cascade'] {
+    transform: translate(22px, 28px);
+  }
+  .js [data-reveal='technical-wipe'] {
+    --reveal-time: 0.9s;
+    transform: translateY(16px);
+    /* Not fully closed: an element clipped away entirely never counts as on screen */
+    clip-path: inset(0 0 82% 0);
+  }
+  .js [data-reveal='scope-focus'] {
+    --reveal-time: 0.9s;
+    transform: scale(0.98);
+    filter: blur(6px);
+  }
+  .js [data-reveal='timeline-slide'] {
+    transform: translateX(-36px);
+  }
+  html[dir='rtl'].js [data-reveal='timeline-slide'] {
+    transform: translateX(36px);
+  }
+  .js [data-reveal='editorial-float'] {
+    transform: translateY(14px);
+  }
+  .js [data-reveal='pop-in'] {
+    --reveal-time: 0.5s;
+    --reveal-ease: cubic-bezier(0.34, 1.4, 0.64, 1);
+    transform: scale(0.92);
+  }
+  .js [data-reveal='snappy-fade'] {
+    --reveal-time: 0.35s;
+    transform: translateY(6px);
+  }
+  html.js [data-reveal].is-visible {
+    transform: none;
+    filter: none;
+  }
+  /* Opens a little past the edges so hover shadows and glows are not cut off */
+  html.js [data-reveal='technical-wipe'].is-visible {
+    clip-path: inset(-60px);
+  }
+
   /* Same weight as the RTL rules above, and later, so the visible state always wins */
   html.js [data-reveal='left'].is-visible,
   html.js [data-reveal='right'].is-visible,

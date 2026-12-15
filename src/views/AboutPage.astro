@@ -117,7 +117,11 @@ const [lead, ...rest] = profile.about;
           {ui.about.profileHeading}
         </h2>
         <p class="font-serif text-[22px] leading-[1.5] text-ink sm:text-[25px]">{lead}</p>
-        <div class="mt-5 flex flex-col gap-4" data-stagger>
+        <div
+          class="mt-5 flex flex-col gap-4"
+          data-stagger="editorial-float"
+          data-stagger-step="140"
+        >
           {rest.map((para) => (
             <p class="text-[17px] leading-[1.75] text-ink-2">{para}</p>
           ))}
@@ -128,7 +132,7 @@ const [lead, ...rest] = profile.about;
         <h2 id="exp-h" class="cv-heading">
           {ui.about.experienceHeading}
         </h2>
-        <ol class="cv-timeline" data-stagger>
+        <ol class="cv-timeline" data-stagger="timeline-slide">
           {jobs.map((job) => (
             <li class="cv-job">
               <span class="cv-node" aria-hidden="true"></span>
@@ -169,7 +173,7 @@ const [lead, ...rest] = profile.about;
         {profile.education.map((e) => (
           <div
             class="relative overflow-hidden rounded-[14px] border border-card-border bg-card p-6 sm:p-7"
-            data-reveal
+            data-reveal="pop-in"
           >
             <p class="font-mono text-[13px] text-pulse-text-light">{e.dates}</p>
             <h3 class="mt-2 font-sans text-[20px] font-semibold leading-snug">{e.degree}</h3>
@@ -197,7 +201,7 @@ const [lead, ...rest] = profile.about;
             href={projectUrl(locale, keyProject.slug)}
             class="group relative grid overflow-hidden rounded-[14px] border border-card-border bg-card no-underline transition-shadow duration-300 hover:shadow-[0_24px_50px_-28px_rgb(17_17_17_/_0.5)] sm:grid-cols-[220px_1fr]"
             data-glow
-            data-reveal
+            data-reveal="pop-in"
           >
             <div class="overflow-hidden border-b border-card-border bg-carbon sm:border-e sm:border-b-0">
               <Placeholder

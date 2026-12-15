@@ -96,7 +96,11 @@ const countText = (n: number) =>
     </div>
 
     <!-- Detailed view -->
-    <div class="mt-10 flex flex-col gap-16 sm:gap-24" data-view="rows" data-stagger>
+    <div
+      class="mt-10 flex flex-col gap-16 sm:gap-24"
+      data-view="rows"
+      data-stagger="technical-wipe"
+    >
       {projects.map((p, i) => (
         <ProjectRow ui={ui} locale={locale} project={p} index={i} />
       ))}

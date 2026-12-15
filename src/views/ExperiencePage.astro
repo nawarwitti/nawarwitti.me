@@ -98,8 +98,8 @@ const jobs = experience.map((job, i) => ({
     </aside>
 
     <ol class="xp-rail min-w-0">
-      {jobs.map((job, i) => (
-        <li id={job.id} class="xp-item" data-reveal={i % 2 === 0 ? 'right' : 'left'}>
+      {jobs.map((job) => (
+        <li id={job.id} class="xp-item" data-reveal="timeline-slide">
           <span class="xp-node" aria-hidden="true"></span>
           <article class="xp-card" data-glow>
             <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
