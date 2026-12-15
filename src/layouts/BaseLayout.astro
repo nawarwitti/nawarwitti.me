@@ -186,13 +186,25 @@ const person = {
         const io = new IntersectionObserver(
           (entries) => {
             for (const e of entries) {
-              if (e.isIntersecting) {
+              // Tall blocks count as arrived once a good slice of them is on screen
+              if (
+                e.isIntersecting &&
+                (e.intersectionRatio >= 0.12 || e.intersectionRect.height > innerHeight * 0.12)
+              ) {
                 e.target.classList.add('is-visible');
+                // Reveals nested inside this one arrive with it (they may be clipped meanwhile)
+                e.target.querySelectorAll('[data-reveal]').forEach((n) => {
+                  n.classList.add('is-visible');
+                  io.unobserve(n);
+                });
                 io.unobserve(e.target);
               }
             }
           },
-          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+          {
+            rootMargin: '0px 0px -8% 0px',
+            threshold: Array.from({ length: 13 }, (_, i) => i / 100),
+          },
         );
         items.forEach((el) => io.observe(el));
       } else {

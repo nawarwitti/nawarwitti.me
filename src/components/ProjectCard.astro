@@ -39,7 +39,7 @@ const Heading = headingLevel;
 >
   <div
     class:list={[
-      'overflow-hidden border-card-border',
+      'card-media relative overflow-hidden border-card-border',
       variant === 'wide' ? 'border-b sm:w-[45%] sm:shrink-0 sm:border-e sm:border-b-0' : 'border-b',
       variant === 'large' && 'relative min-h-[220px] flex-1 md:min-h-[300px]',
     ]}
@@ -50,7 +50,7 @@ const Heading = headingLevel;
       alt={p.cover.alt}
       fit={p.cover.fit}
       width={400}
-      height={170}
+      height={250}
       sizes={
         variant === 'default'
           ? '(min-width: 1024px) 290px, (min-width: 640px) 50vw, 100vw'
@@ -62,9 +62,10 @@ const Heading = headingLevel;
           ? 'absolute inset-0 h-full'
           : variant === 'wide'
             ? 'h-[190px] sm:h-full'
-            : 'h-[170px]',
+            : 'aspect-[16/10] h-auto',
       ]}
     />
+    <span class="card-fade" aria-hidden="true"></span>
   </div>
   <span
     class="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-0.5 origin-left scale-x-0 bg-pulse transition-transform duration-500 group-hover:scale-x-100 rtl:origin-right"
@@ -91,3 +92,15 @@ const Heading = headingLevel;
     )}
   </div>
 </article>
+
+<style>
+  /* Thumbnails blend into the card body */
+  .card-fade {
+    position: absolute;
+    inset: auto 0 0;
+    height: 38%;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--color-card));
+    opacity: 0.55;
+  }
+</style>

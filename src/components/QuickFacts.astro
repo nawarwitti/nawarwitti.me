@@ -7,14 +7,35 @@ const { facts } = Astro.props;
 
 <div class="border-t border-carbon-line bg-carbon/60 backdrop-blur-[2px]">
   <ul
-    class="container-page grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-6 pt-8 pb-10"
+    class="telemetry container-page grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] pt-8 pb-10"
     data-stagger
   >
     {facts.map((f) => (
-      <li class="border-s-2 border-pulse/70 ps-4">
-        <p class="font-serif text-[26px]">{f.value}</p>
+      <li class="telemetry-cell">
+        <span class="telemetry-tick" aria-hidden="true"></span>
+        <p class="font-serif text-[26px] tabular-nums">{f.value}</p>
         <p class="mt-1.5 text-sm text-on-dark-3">{f.label}</p>
       </li>
     ))}
   </ul>
 </div>
+
+<style>
+  /* An instrument readout: cells split by thin dividers, a short red tick over each value */
+  .telemetry {
+    row-gap: 22px;
+  }
+  .telemetry-cell {
+    position: relative;
+    padding-block: 4px;
+    padding-inline: 20px;
+    border-inline-start: 1px solid var(--color-carbon-line);
+  }
+  .telemetry-tick {
+    display: block;
+    width: 18px;
+    height: 2px;
+    margin-bottom: 12px;
+    background: var(--color-pulse);
+  }
+</style>

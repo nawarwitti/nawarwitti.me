@@ -14,7 +14,14 @@ interface Props {
 }
 const { ui, locale, project } = Astro.props;
 const p = project.data;
-const stats = p.results.slice(0, 3);
+const stats = p.results.slice(0, 3).map((s) => {
+  // A level bar for readings in dB (0–40 dB scale); a range like 9–11 dB shows its spread.
+  const nums = s.value.match(/\d+(?:[.,]\d+)?/g)?.map((n) => Number(n.replace(',', '.'))) ?? [];
+  const db = /dB/.test(s.value) && nums.length > 0;
+  const hi = db ? Math.min(1, Math.max(...nums) / 40) : 0;
+  const lo = db && nums.length > 1 ? Math.min(...nums) / 40 : hi;
+  return { ...s, db, hi, lo };
+});
 const href = projectUrl(locale, project.slug);
 ---
 
@@ -39,9 +46,18 @@ const href = projectUrl(locale, project.slug);
       {stats.length > 0 && (
         <dl class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3" data-stagger>
           {stats.map((s) => (
-            <div class="stat flex flex-col-reverse justify-end rounded-[12px] border border-carbon-line bg-white/[0.03] p-4">
+            <div class="stat flex flex-col-reverse justify-end rounded-[12px] border border-carbon-line bg-white/[0.04] p-4 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.05)]">
               <dt class="mt-1.5 text-[13px] leading-snug text-on-dark-3">{s.label}</dt>
-              <dd class="font-serif text-[26px] leading-tight text-white">
+              {s.db && (
+                <span
+                  class:list={['level', { 'is-wip': s.state === 'wip' }]}
+                  style={`--hi:${s.hi.toFixed(3)};--lo:${s.lo.toFixed(3)}`}
+                  aria-hidden="true"
+                >
+                  <span></span>
+                </span>
+              )}
+              <dd class="font-serif text-[26px] leading-tight text-white tabular-nums">
                 <bdi dir="ltr">{s.value}</bdi>
               </dd>
             </div>
@@ -62,6 +78,15 @@ const href = projectUrl(locale, project.slug);
       data-reveal="clip"
     >
       <div class="scope-screen relative overflow-hidden rounded-[16px] border border-carbon-line">
+        <div class="scope-bar" aria-hidden="true">
+          <span class="scope-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+          <span class="truncate">{p.cover.label}</span>
+          <span class="rec-dot ms-auto"></span>
+        </div>
         <Placeholder
           label={p.cover.label}
           src={p.cover.src}
@@ -74,11 +99,7 @@ const href = projectUrl(locale, project.slug);
         />
         <span class="scope-scan" aria-hidden="true"></span>
       </div>
-      <div class="mt-3 flex items-center justify-between font-mono text-[11px] text-on-dark-3">
-        <span class="flex items-center gap-2">
-          <span class="rec-dot"></span>
-          {p.cover.label}
-        </span>
+      <div class="mt-3 flex items-center justify-end font-mono text-[11px] text-on-dark-3">
         <span>{p.tools.slice(0, 3).join(' · ')}</span>
       </div>
     </a>
@@ -102,6 +123,66 @@ const href = projectUrl(locale, project.slug);
     box-shadow:
       0 0 0 6px rgb(255 255 255 / 0.03),
       0 30px 60px -30px rgb(215 38 61 / 0.45);
+  }
+  .scope-screen :global(img) {
+    box-shadow: inset 0 0 40px rgb(0 0 0 / 0.25);
+  }
+  .scope-bar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding-inline: 14px;
+    border-bottom: 1px solid var(--color-carbon-line);
+    background: rgb(255 255 255 / 0.03);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-on-dark-3);
+  }
+  .scope-dots {
+    display: flex;
+    gap: 5px;
+    flex: none;
+  }
+  .scope-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.14);
+  }
+  .scope-dots span:first-child {
+    background: var(--color-pulse);
+  }
+  /* Level bar under a dB reading */
+  .level {
+    position: relative;
+    display: block;
+    height: 4px;
+    margin-top: 12px;
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.08);
+    overflow: hidden;
+  }
+  .level span {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: calc(var(--hi) * 100%);
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--color-pulse), #ff8a98);
+    transform-origin: left;
+  }
+  :global([dir='rtl']) .level span {
+    transform-origin: right;
+  }
+  .level.is-wip span {
+    background: linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.35) calc(var(--lo) / var(--hi) * 100%),
+      rgb(255 255 255 / 0.18) 0
+    );
   }
   .rec-dot {
     width: 7px;
@@ -128,6 +209,66 @@ const href = projectUrl(locale, project.slug);
     .scope-scan {
       opacity: 1;
       animation: scope-scan 3.6s linear infinite;
+    }
+    .scope-screen :global(img) {
+      box-shadow: inset 0 0 40px rgb(0 0 0 / 0.25);
+    }
+    .scope-bar {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 34px;
+      padding-inline: 14px;
+      border-bottom: 1px solid var(--color-carbon-line);
+      background: rgb(255 255 255 / 0.03);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--color-on-dark-3);
+    }
+    .scope-dots {
+      display: flex;
+      gap: 5px;
+      flex: none;
+    }
+    .scope-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgb(255 255 255 / 0.14);
+    }
+    .scope-dots span:first-child {
+      background: var(--color-pulse);
+    }
+    /* Level bar under a dB reading */
+    .level {
+      position: relative;
+      display: block;
+      height: 4px;
+      margin-top: 12px;
+      border-radius: 2px;
+      background: rgb(255 255 255 / 0.08);
+      overflow: hidden;
+    }
+    .level span {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: calc(var(--hi) * 100%);
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--color-pulse), #ff8a98);
+      transform-origin: left;
+    }
+    :global([dir='rtl']) .level span {
+      transform-origin: right;
+    }
+    .level.is-wip span {
+      background: linear-gradient(
+        90deg,
+        rgb(255 255 255 / 0.35) calc(var(--lo) / var(--hi) * 100%),
+        rgb(255 255 255 / 0.18) 0
+      );
     }
     .rec-dot {
       animation: rec-blink 1.4s steps(2, jump-none) infinite;
