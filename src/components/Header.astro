@@ -18,6 +18,7 @@ const path = Astro.url.pathname;
 
 const links = [
   { href: localePath(locale, '/projects/'), label: ui.nav.projects },
+  { href: localePath(locale, '/services/'), label: ui.nav.services },
   { href: localePath(locale, '/experience/'), label: ui.nav.experience },
   { href: localePath(locale, '/contact/'), label: ui.nav.contact },
 ];
@@ -41,7 +42,7 @@ const mobileLinks = [
       {name}
     </a>
 
-    <nav aria-label={ui.nav.label} class="hidden md:block">
+    <nav aria-label={ui.nav.label} class="hidden lg:block">
       <ul class="flex items-center gap-x-1 text-[15px]">
         {links.map((l) => (
           <li>
@@ -95,7 +96,7 @@ const mobileLinks = [
       </ul>
     </nav>
 
-    <div class="flex items-center gap-1 md:hidden">
+    <div class="flex items-center gap-1 lg:hidden">
       <ThemeToggle ui={ui} />
       <button
         type="button"
@@ -114,7 +115,7 @@ const mobileLinks = [
     </div>
   </div>
 
-  <div id="mobile-menu" class="mobile-menu md:hidden">
+  <div id="mobile-menu" class="mobile-menu lg:hidden">
     <nav aria-label={ui.nav.label} class="container-page flex h-full flex-col pt-6 pb-8">
       <ol class="flex flex-col">
         {mobileLinks.map((l, i) => (
@@ -178,7 +179,7 @@ const mobileLinks = [
         btn?.focus();
       }
     });
-    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
       if (e.matches) setOpen(false);
     });
   }

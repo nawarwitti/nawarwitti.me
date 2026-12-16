@@ -118,10 +118,43 @@ const skills = defineCollection({
   schema: z.object({ engineering: skillGroup, business: skillGroup, languages: skillGroup }),
 });
 
+// Services page (circuit design work for clients): one file per language.
+const services = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/content/services' }),
+  schema: z.object({
+    metaTitle: z.string(),
+    metaDescription: z.string(),
+    eyebrow: z.string(),
+    heading: z.string(),
+    intro: z.string(),
+    ctaPrimary: z.string(),
+    ctaSecondary: z.string(),
+    offersHeading: z.string(),
+    proofLabel: z.string(),
+    // projects: slugs of the projects that show this skill in practice
+    offers: z.array(
+      z.object({ title: z.string(), text: z.string(), projects: z.array(z.string()) }),
+    ),
+    processHeading: z.string(),
+    steps: z.array(z.object({ title: z.string(), text: z.string() })),
+    deliverablesHeading: z.string(),
+    deliverables: z.array(z.string()),
+    pricingHeading: z.string(),
+    pricingText: z.string(),
+    // Optional questions and answers; the section shows only when there are some.
+    faqHeading: z.string().optional(),
+    faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
+    ctaHeading: z.string(),
+    ctaText: z.string(),
+    mailSubject: z.string(),
+    mailBody: z.string(),
+  }),
+});
+
 // All interface text (menus, headings, buttons, page titles). One file per language.
 const ui = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/content/ui' }),
   schema: z.any(),
 });
 
-export const collections = { projects, experience, profile, skills, ui };
+export const collections = { projects, experience, profile, skills, ui, services };

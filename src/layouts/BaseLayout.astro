@@ -40,6 +40,8 @@ interface Props {
   preloadImage?: string;
   /** Sizes of that image as shown, so the preload picks the same file as the page (srcset). */
   preloadSizes?: string;
+  /** Extra structured data for this page (schema.org), next to the site-wide Person. */
+  jsonLd?: object;
 }
 const {
   title,
@@ -49,6 +51,7 @@ const {
   type = 'website',
   preloadImage,
   preloadSizes,
+  jsonLd,
 } = Astro.props;
 const preloadSrcset = preloadSizes ? await srcsetFor(preloadImage) : undefined;
 
@@ -129,6 +132,7 @@ const person = {
     ))}
 
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     {/* Visitor statistics (GoatCounter: no cookies, no personal data). Off when no code is set. */}
     {GOATCOUNTER_CODE && (
       <script

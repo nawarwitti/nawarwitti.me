@@ -1,0 +1,81 @@
+{
+  "metaTitle": "Circuit & PCB design services — Nawar Witti",
+  "metaDescription": "Electronics design for your project: analog circuit design, PCB design (KiCad, EasyEDA), circuit simulation, prototyping and testing, reverse engineering and ESP32 firmware. Based in Sakarya, Türkiye.",
+  "eyebrow": "Services",
+  "heading": "Circuit and PCB design for your project",
+  "intro": "I take on electronics design projects — from a first idea to a tested prototype and the files you need to manufacture it. Each service below is backed by a project I built myself. Most of my work so far is in biomedical and measurement electronics.",
+  "ctaPrimary": "Send your project idea",
+  "ctaSecondary": "See my projects",
+  "offersHeading": "What I can do for you",
+  "proofLabel": "Built in",
+  "offers": [
+    {
+      "title": "Analog & power circuit design",
+      "text": "Amplifiers, filters, signal conditioning and power stages, designed around your requirements and checked against the datasheets.",
+      "projects": ["biosignal-device", "buck-converter", "h-bridge"]
+    },
+    {
+      "title": "PCB design",
+      "text": "Schematic and board layout in KiCad or EasyEDA, with manufacturing files ready to send to production.",
+      "projects": ["biosignal-device", "pcb-fabrication"]
+    },
+    {
+      "title": "Circuit simulation",
+      "text": "LTspice, Proteus and Python simulations to check gain, frequency response and noise before anything is built.",
+      "projects": ["biosignal-simulator", "buck-converter"]
+    },
+    {
+      "title": "Prototyping & testing",
+      "text": "Building the circuit stage by stage, then measuring it: gain, frequency response, noise and signal quality.",
+      "projects": ["biosignal-device"]
+    },
+    {
+      "title": "Reverse engineering",
+      "text": "Redrawing the schematic of an existing board so it can be understood, repaired or improved.",
+      "projects": ["voltmeter-reverse-engineering"]
+    },
+    {
+      "title": "Embedded firmware & apps",
+      "text": "ESP32 firmware for data acquisition and Bluetooth Low Energy streaming, plus a desktop or web app to see the data.",
+      "projects": ["biosignal-device"]
+    }
+  ],
+  "processHeading": "How it works",
+  "steps": [
+    {
+      "title": "Tell me about your project",
+      "text": "What it should do, where it will be used and any limits on size, power or budget."
+    },
+    {
+      "title": "Quote",
+      "text": "I review the requirements and reply with the scope, the timeline and a price."
+    },
+    {
+      "title": "Design and simulation",
+      "text": "Schematic and simulation first, so problems are found on screen, not on the board."
+    },
+    {
+      "title": "Prototype and test",
+      "text": "When the project needs it: a working prototype, measured against the requirements."
+    },
+    {
+      "title": "Delivery",
+      "text": "You receive the files and a short report of what was designed and tested."
+    }
+  ],
+  "deliverablesHeading": "What you receive",
+  "deliverables": [
+    "Schematic",
+    "PCB layout and manufacturing files (Gerber)",
+    "Bill of materials",
+    "Simulation results",
+    "Test measurements and a short report",
+    "Firmware source code, when firmware is part of the project"
+  ],
+  "pricingHeading": "Pricing",
+  "pricingText": "Every project is different, so I quote per project. Send a short description and I will reply with a price.",
+  "ctaHeading": "Have a circuit in mind?",
+  "ctaText": "Send me a short description of your project by email.",
+  "mailSubject": "Project inquiry",
+  "mailBody": "Hello Nawar,\n\nWhat the circuit should do:\n\nWhere it will be used:\n\nQuantity (prototype / small batch):\n\nDeadline:\n\nBudget (approximate):\n\nThanks,"
+}

@@ -1,0 +1,81 @@
+{
+  "metaTitle": "Devre ve PCB tasarım hizmetleri — Nawar Witti",
+  "metaDescription": "Projeniz için elektronik tasarım: analog devre tasarımı, PCB tasarımı (KiCad, EasyEDA), devre simülasyonu, prototip ve test, tersine mühendislik ve ESP32 yazılımı. Sakarya, Türkiye.",
+  "eyebrow": "Hizmetler",
+  "heading": "Projeniz için devre ve PCB tasarımı",
+  "intro": "Elektronik tasarım projeleri alıyorum — ilk fikirden test edilmiş bir prototipe ve üretim için gereken dosyalara kadar. Aşağıdaki her hizmetin arkasında kendi yaptığım bir proje var. Şimdiye kadarki çalışmalarımın çoğu biyomedikal ve ölçüm elektroniği alanında.",
+  "ctaPrimary": "Proje fikrinizi gönderin",
+  "ctaSecondary": "Projelerimi görün",
+  "offersHeading": "Sizin için neler yapabilirim",
+  "proofLabel": "Uygulandığı proje",
+  "offers": [
+    {
+      "title": "Analog ve güç devresi tasarımı",
+      "text": "Yükselteçler, filtreler, sinyal koşullandırma ve güç katları; gereksinimlerinize göre tasarlanır ve veri sayfalarıyla doğrulanır.",
+      "projects": ["biosignal-device", "buck-converter", "h-bridge"]
+    },
+    {
+      "title": "PCB tasarımı",
+      "text": "KiCad veya EasyEDA ile şema ve kart yerleşimi; üretime gönderilmeye hazır üretim dosyalarıyla.",
+      "projects": ["biosignal-device", "pcb-fabrication"]
+    },
+    {
+      "title": "Devre simülasyonu",
+      "text": "Bir şey üretilmeden önce kazanç, frekans yanıtı ve gürültüyü kontrol etmek için LTspice, Proteus ve Python simülasyonları.",
+      "projects": ["biosignal-simulator", "buck-converter"]
+    },
+    {
+      "title": "Prototip ve test",
+      "text": "Devreyi kat kat kurup ölçmek: kazanç, frekans yanıtı, gürültü ve sinyal kalitesi.",
+      "projects": ["biosignal-device"]
+    },
+    {
+      "title": "Tersine mühendislik",
+      "text": "Mevcut bir kartın şemasını yeniden çizmek; anlaşılabilmesi, onarılabilmesi veya geliştirilebilmesi için.",
+      "projects": ["voltmeter-reverse-engineering"]
+    },
+    {
+      "title": "Gömülü yazılım ve uygulamalar",
+      "text": "Veri toplama ve Bluetooth Low Energy aktarımı için ESP32 yazılımı, verileri görmek için masaüstü veya web uygulaması.",
+      "projects": ["biosignal-device"]
+    }
+  ],
+  "processHeading": "Nasıl çalışıyoruz",
+  "steps": [
+    {
+      "title": "Projenizi anlatın",
+      "text": "Ne yapması gerektiği, nerede kullanılacağı ve boyut, güç veya bütçe sınırları."
+    },
+    {
+      "title": "Teklif",
+      "text": "Gereksinimleri inceler; kapsam, süre ve fiyatla dönüş yaparım."
+    },
+    {
+      "title": "Tasarım ve simülasyon",
+      "text": "Önce şema ve simülasyon; böylece sorunlar kart üzerinde değil ekranda bulunur."
+    },
+    {
+      "title": "Prototip ve test",
+      "text": "Proje gerektiriyorsa: gereksinimlere göre ölçülmüş, çalışan bir prototip."
+    },
+    {
+      "title": "Teslim",
+      "text": "Dosyaları ve neyin tasarlanıp test edildiğini anlatan kısa bir raporu alırsınız."
+    }
+  ],
+  "deliverablesHeading": "Neler teslim edilir",
+  "deliverables": [
+    "Devre şeması",
+    "PCB yerleşimi ve üretim dosyaları (Gerber)",
+    "Malzeme listesi",
+    "Simülasyon sonuçları",
+    "Test ölçümleri ve kısa rapor",
+    "Yazılım projenin parçasıysa kaynak kodu"
+  ],
+  "pricingHeading": "Fiyatlandırma",
+  "pricingText": "Her proje farklıdır, bu yüzden proje bazında teklif veriyorum. Kısa bir açıklama gönderin, fiyatla dönüş yapayım.",
+  "ctaHeading": "Aklınızda bir devre mi var?",
+  "ctaText": "Projenizin kısa bir açıklamasını e-postayla gönderin.",
+  "mailSubject": "Proje talebi",
+  "mailBody": "Merhaba Nawar,\n\nDevrenin yapması gereken:\n\nKullanılacağı yer:\n\nAdet (prototip / küçük seri):\n\nTeslim tarihi:\n\nBütçe (yaklaşık):\n\nTeşekkürler,"
+}

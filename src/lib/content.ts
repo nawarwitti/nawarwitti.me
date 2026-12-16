@@ -11,7 +11,7 @@ export type Profile = CollectionEntry<'profile'>['data'];
 export type Project = CollectionEntry<'projects'> & { slug: string };
 export type Job = CollectionEntry<'experience'>['data']['jobs'][number];
 
-async function entryFor<C extends 'ui' | 'profile' | 'skills' | 'experience'>(
+async function entryFor<C extends 'ui' | 'profile' | 'skills' | 'experience' | 'services'>(
   collection: C,
   locale: Locale,
 ) {
@@ -26,6 +26,10 @@ export async function getUi(locale: Locale) {
 
 export async function getProfile(locale: Locale) {
   return (await entryFor('profile', locale)) as Profile;
+}
+
+export async function getServices(locale: Locale) {
+  return (await entryFor('services', locale)) as CollectionEntry<'services'>['data'];
 }
 
 export async function getSkills(locale: Locale) {
