@@ -9,4 +9,4 @@
  *
  * The dashboard is then at https://<code>.goatcounter.com
  */
-export const GOATCOUNTER_CODE = '';
+export const GOATCOUNTER_CODE = 'nawarwitti';
